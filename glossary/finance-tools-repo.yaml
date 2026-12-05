@@ -496,7 +496,7 @@ concepts:
 - id: metrics-json
   pref_label:
     en: metrics.json
-  definition: 'The release asset, on both trains, that jan-ru/system-health collects: the coverage at
+  definition: 'The release asset, on both trains, that jan-ru/control-tower collects: the coverage at
     the tag in that repository''s format, with a package that could not be measured listed by name, never
     as 0.'
   alt_labels:
