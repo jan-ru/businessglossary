@@ -46,6 +46,11 @@ def _related(concepts: list[Concept]) -> dict[str, list[str]]:
     return {k: sorted(v) for k, v in out.items()}
 
 
+def inverse_links(concepts: list[Concept]) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
+    """Per concept id: the ids that name it as ``broader``, and its ``related`` ids made symmetric."""
+    return _narrower(concepts), _related(concepts)
+
+
 def to_json(schemes: tuple[Scheme, ...]) -> dict[str, Any]:
     """The plain JSON export, with ``narrower`` and symmetric ``related`` filled in."""
     concepts = [c for s in schemes for c in s.concepts]

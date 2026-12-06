@@ -1,16 +1,18 @@
 # businessglossary
 
 A business glossary modelled as SKOS concepts, kept as YAML in git, validated in CI and
-exported as JSON (for apps) and JSON-LD (for semantic tooling).
+exported as JSON (for apps), JSON-LD (for semantic tooling) and Markdown (for docs).
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `glossary/*.yaml` | The terms: one file per scheme (source of truth) |
+| `businessglossary/glossary/*.yaml` | The terms: one file per scheme (source of truth), shipped inside the package |
+| `businessglossary/lookup.py` | `load()`, `concept(id)`, `label(id, lang)` over the packaged glossary |
 | `businessglossary/model.py` | Frozen pydantic model: `Scheme`, `Concept` |
 | `businessglossary/validate.py` | Unique ids, links resolve, no `broader` cycles, `en` label required |
 | `businessglossary/export.py` | `to_json` (adds `narrower`, symmetric `related`) and `to_jsonld` (SKOS) |
+| `businessglossary/markdown.py` | `to_markdown`: one scheme as a Markdown page, deterministic, with an anchor per term |
 | `scripts/import_finance_tools.py` | One-off migration from the finance-tools Markdown glossaries |
 
 ## Use
@@ -20,9 +22,22 @@ uv sync                                   # Python 3.13+, installs deps into .ve
 uv run python -m businessglossary validate
 uv run python -m businessglossary export --format json --out dist/glossary.json
 uv run python -m businessglossary export --format jsonld --out dist/glossary.jsonld
+uv run python -m businessglossary export --format markdown --scheme investment --out dist/investment.md
 uv run pytest
 uv run ruff check && uv run ruff format --check
 uv run ty check
+```
+
+## Use from another project
+
+The YAML ships inside the package, so a project that depends on `businessglossary` reads
+terms from it instead of keeping a copy:
+
+```python
+import businessglossary as bg
+
+bg.concept("eigen-vermogen").definition
+bg.label("eigen-vermogen", "nl")  # "Eigen vermogen"; falls back to English
 ```
 
 ## Term shape
@@ -43,9 +58,9 @@ uv run ty check
 
 ## Seeded content
 
-`glossary/` was seeded from three finance-tools glossaries (Dutch GAAP/RGS, the a-bos
+`businessglossary/glossary/` was seeded from three finance-tools glossaries (Dutch GAAP/RGS, the a-bos
 investment domain, and the repo vocabulary). Every imported term is `draft`; links
 (`broader`/`related`) were added only where the source text states them.
 
 Last synced with finance-tools `main` at `6bdd75a` (2026-12-06). Edits made there after that
-commit are not in `glossary/`; from here on, terms are changed in this repository.
+commit are not in the YAML; from here on, terms are changed in this repository.

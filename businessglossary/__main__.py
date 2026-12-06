@@ -8,25 +8,33 @@ import sys
 from pathlib import Path
 
 from businessglossary.export import to_json, to_jsonld
+from businessglossary.lookup import DATA_DIR
+from businessglossary.markdown import to_markdown
 from businessglossary.model import load_glossary
 from businessglossary.validate import validate
 
-EXPORTERS = {"json": to_json, "jsonld": to_jsonld}
+JSON_EXPORTERS = {"json": to_json, "jsonld": to_jsonld}
 
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="businessglossary")
-    parser.add_argument("--dir", type=Path, default=Path("glossary"), help="directory of scheme YAML files")
+    parser.add_argument(
+        "--dir", type=Path, default=DATA_DIR, help="directory of scheme YAML files (default: the packaged glossary)"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("validate", help="check the glossary; exit 1 on any problem")
-    export = sub.add_parser("export", help="write the glossary as JSON or SKOS JSON-LD")
-    export.add_argument("--format", choices=sorted(EXPORTERS), default="json")
+    export = sub.add_parser("export", help="write the glossary as JSON, SKOS JSON-LD or Markdown")
+    export.add_argument("--format", choices=[*JSON_EXPORTERS, "markdown"], default="json")
+    export.add_argument("--scheme", help="the scheme to render (required for markdown, which is one scheme per file)")
     export.add_argument("--out", type=Path, help="output file (default: stdout)")
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = _parser().parse_args(argv)
+    parser = _parser()
+    args = parser.parse_args(argv)
+    if args.command == "export" and (args.format == "markdown") != (args.scheme is not None):
+        parser.error("--scheme is required with --format markdown, and only allowed with it")
     schemes = load_glossary(args.dir)
     problems = validate(schemes)
     if problems:
@@ -36,7 +44,13 @@ def main(argv: list[str] | None = None) -> int:
         n = sum(len(s.concepts) for s in schemes)
         print(f"ok: {n} concepts in {len(schemes)} schemes")
         return 0
-    text = json.dumps(EXPORTERS[args.format](schemes), indent=2, ensure_ascii=False) + "\n"
+    if args.format == "markdown":
+        try:
+            text = to_markdown(schemes, args.scheme)
+        except KeyError as e:
+            parser.error(e.args[0])
+    else:
+        text = json.dumps(JSON_EXPORTERS[args.format](schemes), indent=2, ensure_ascii=False) + "\n"
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(text, encoding="utf-8")
