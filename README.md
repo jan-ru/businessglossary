@@ -22,7 +22,7 @@ uv sync                                   # Python 3.13+, installs deps into .ve
 uv run python -m businessglossary validate
 uv run python -m businessglossary export --format json --out dist/glossary.json
 uv run python -m businessglossary export --format jsonld --out dist/glossary.jsonld
-uv run python -m businessglossary export --format markdown --scheme investment --out dist/investment.md
+uv run python -m businessglossary export --format markdown --scheme governance --out dist/governance.md
 uv run pytest
 uv run ruff check && uv run ruff format --check
 uv run ty check
@@ -58,9 +58,17 @@ bg.label("eigen-vermogen", "nl")  # "Eigen vermogen"; falls back to English
 
 ## Seeded content
 
-`businessglossary/glossary/` was seeded from three finance-tools glossaries (Dutch GAAP/RGS, the a-bos
-investment domain, and the repo vocabulary). Every imported term is `draft`; links
-(`broader`/`related`) were added only where the source text states them.
+`businessglossary/glossary/` was seeded from three finance-tools glossaries. Each became one
+scheme, named after the finance-tools bounded context it serves:
+
+| Scheme | Context | Seeded from (finance-tools) |
+|---|---|---|
+| `accounting-planning` | Accounting & Planning | `caseware/docs/glossary.md` (Dutch GAAP and RGS) |
+| `governance` | Governance | `a-bos/docs/events/glossary.md` (the a-bos event model) |
+| `repository` | none: the repository's own engineering vocabulary | `docs/glossary.md` |
+
+Every imported term is `draft`; links (`broader`/`related`) were added only where the source
+text states them.
 
 Last synced with finance-tools `main` at `6bdd75a` (2026-12-06). Edits made there after that
 commit are not in the YAML; from here on, terms are changed in this repository.

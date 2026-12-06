@@ -1,7 +1,7 @@
-id: investment
+id: governance
 title:
-  en: Investment and governance domain
-description: 'Business concepts of the a-bos event model: investment lifecycle, governance, risk.'
+  en: Governance
+description: 'The Governance context: business concepts of the a-bos event model (investment lifecycle, approvals, policies, controls, risk).'
 default_language: en
 imported_from: finance-tools:a-bos/docs/events/glossary.md
 concepts:

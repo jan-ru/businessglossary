@@ -1,7 +1,7 @@
-id: finance-tools-repo
+id: repository
 title:
   en: finance-tools repository vocabulary
-description: Engineering vocabulary of the finance-tools monorepo (structure, gates, release).
+description: Engineering vocabulary of the finance-tools monorepo (structure, gates, release). Not a domain context.
 default_language: en
 imported_from: finance-tools:docs/glossary.md
 concepts:
