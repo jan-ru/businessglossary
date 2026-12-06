@@ -1,4 +1,4 @@
-"""One-off migration: finance-tools Markdown glossaries -> ``glossary/*.yaml``.
+"""One-off migration: finance-tools Markdown glossaries -> ``businessglossary/glossary/*.yaml``.
 
 Usage: ``python scripts/import_finance_tools.py /path/to/finance-tools``
 
@@ -6,7 +6,7 @@ Three sources, each becoming one scheme: the Dutch GAAP/RGS glossary (caseware),
 investment-domain glossary and the repo vocabulary. Everything is imported as ``draft``.
 The YAML is the source of truth. The script was re-run once, on 2026-12-06, to take in edits
 made in finance-tools after the first import (finance-tools ``6bdd75a``). It overwrites
-``glossary/`` wholesale, so running it again would discard every edit made here since.
+``businessglossary/glossary/`` wholesale, so running it again would discard every edit made here since.
 """
 
 from __future__ import annotations
@@ -278,4 +278,4 @@ def main(checkout: Path, out_dir: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(__file__).resolve().parent.parent / "glossary")
+    main(Path(sys.argv[1]), Path(__file__).resolve().parent.parent / "businessglossary" / "glossary")
