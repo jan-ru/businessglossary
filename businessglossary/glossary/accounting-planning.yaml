@@ -67,8 +67,8 @@ concepts:
   pref_label:
     nl: NT
     en: Dutch (XBRL) reporting taxonomy
-  definition: The **report-level** concept set for SBR filings (tax, KvK, CBS, banks); **RJ** is its Dutch-GAAP
-    annual-accounts entry-point. The NT is **bilingual** — every concept carries an nl *and* an en standard
+  definition: The **report-level** concept set for SBR filings (tax, KvK, CBS, banks); **RJ** (*Raad voor de Jaarverslaggeving*)
+    is its Dutch-GAAP annual-accounts entry-point. The NT is **bilingual** — every concept carries an nl *and* an en standard
     label. Used in this codebase only as a **bilingual concept/label source** for English reporting (`nt_labels.csv`
     in `financial_types` + `fintran.statements.nt_labels`, ADR-025 addendum) — **not** as a filing target.
   alt_labels:

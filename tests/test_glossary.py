@@ -19,7 +19,7 @@ def scheme(*concepts: Concept) -> tuple[Scheme, ...]:
 
 def test_real_glossary_is_valid():
     schemes = bg.load()
-    assert {s.id for s in schemes} == {"accounting-planning", "governance", "repository"}
+    assert {s.id for s in schemes} == {"accounting-planning", "governance", "investment", "repository"}
     assert validate(schemes) == []
 
 

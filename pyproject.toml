@@ -1,6 +1,6 @@
 [project]
 name = "businessglossary"
-version = "0.1.0"
+version = "0.1.1"
 description = "A business glossary"
 readme = "README.md"
 license = "Apache-2.0"

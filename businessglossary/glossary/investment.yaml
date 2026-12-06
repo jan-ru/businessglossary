@@ -1,0 +1,57 @@
+id: investment
+title:
+  en: Investment
+description: 'The Investment context: the opportunities, positions and custodians of a portfolio.'
+default_language: en
+concepts:
+- id: investment-opportunity
+  pref_label:
+    en: Investment Opportunity
+  definition: A potential investment that has been identified but has not yet been approved.
+  properties:
+    aggregate:
+    - Opportunity
+    states:
+    - Identified
+    - Under Due Diligence
+    - Approved
+    - Rejected
+    - Invested
+    events:
+    - OpportunityIdentified
+    - DueDiligenceStarted
+    - InvestmentApproved
+    - InvestmentRejected
+- id: position
+  pref_label:
+    en: Position
+  definition: The current holding of a financial instrument within the portfolio.
+  properties:
+    aggregate:
+    - Portfolio
+    events:
+    - PositionOpened
+    - PositionIncreased
+    - PositionReduced
+    - PositionClosed
+- id: custodian
+  pref_label:
+    en: Custodian
+  definition: |-
+    A financial institution or platform that holds a legal entity's assets in
+    safekeeping and issues the account statements, contract notes, and holdings
+    reports that serve as the **source documents** for that entity's books.
+
+    Generalises beyond securities custodians (a private bank holding securities) to
+    asset-platform administrators (a crowdfunding platform administering real-estate loans).
+    Distinct from a **broker / executing venue** (who transacts) and a
+    **counterparty** (the other side of a trade or loan).
+
+    Reference data (no lifecycle) — modelled in `shared/financial_types` and
+    referenced by `CustodianCode` from the entities it serves and the documents
+    that cite it (minutes, reports). See [ADR-0005](https://github.com/jan-ru/finance-tools/blob/main/a-bos/docs/adr/ADR-0005-Custodian.md).
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/a-bos/docs/adr/ADR-0005-Custodian.md
+  properties:
+    relationship:
+    - A Legal Entity has one or more Custodians (`LegalEntity 1 ──< Custodian`).
