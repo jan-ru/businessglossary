@@ -10,7 +10,7 @@ exported as JSON (for apps), JSON-LD (for semantic tooling) and Markdown (for do
 | `businessglossary/glossary/*.yaml` | The terms: one file per scheme (source of truth), shipped inside the package |
 | `businessglossary/lookup.py` | `load()`, `concept(id)`, `label(id, lang)` over the packaged glossary |
 | `businessglossary/model.py` | Frozen pydantic model: `Scheme`, `Concept` |
-| `businessglossary/validate.py` | Unique ids, links resolve, no `broader` cycles, `en` label required |
+| `businessglossary/validate.py` | Unique ids, links resolve, no `broader` cycles, `en` label required, a label two concepts share only when each lists the other in `related` |
 | `businessglossary/export.py` | `to_json` (adds `narrower`, symmetric `related`) and `to_jsonld` (SKOS) |
 | `businessglossary/markdown.py` | `to_markdown`: one scheme as a Markdown page, deterministic, with an anchor per term |
 | `scripts/import_finance_tools.py` | One-off migration from the finance-tools Markdown glossaries |

@@ -308,7 +308,6 @@ concepts:
   group: Prior-year & comparatives
 - id: prior-engagement
   pref_label:
-    nl: Prior engagement
     en: Prior-year engagement
   definition: 'Optional `prior_engagement` in `caseware.toml`: source comparative figures from a separate,
     independently-filed engagement instead of approximating them from the current engagement''s opening

@@ -27,6 +27,22 @@ def test_duplicate_id():
     assert any("duplicate id: a" in p for p in validate(scheme(concept("a"), concept("a"))))
 
 
+def test_shared_label_needs_both_related_links():
+    a = concept("a", pref_label={"en": "Engagement"})
+    b = concept("b", pref_label={"en": "Client"}, alt_labels={"en": ("engagement",)})
+    assert any("share the 'en' label 'engagement'" in p for p in validate(scheme(a, b)))
+    one_way = concept("a", pref_label={"en": "Engagement"}, related=("b",))
+    assert any("share the 'en' label" in p for p in validate(scheme(one_way, b)))
+    both = concept("b", pref_label={"en": "Client"}, alt_labels={"en": ("engagement",)}, related=("a",))
+    assert validate(scheme(one_way, both)) == []
+
+
+def test_same_word_in_two_languages_is_not_shared():
+    a = concept("a", pref_label={"en": "Budget", "nl": "Begroting"})
+    b = concept("b", pref_label={"en": "Plan", "nl": "Budget"})
+    assert validate(scheme(a, b)) == []
+
+
 def test_dangling_and_self_links():
     problems = validate(scheme(concept("a", broader=("zzz",), related=("a",))))
     assert any("unknown id" in p for p in problems)
