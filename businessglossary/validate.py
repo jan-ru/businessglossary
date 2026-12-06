@@ -7,7 +7,7 @@ can report them all at once.
 from __future__ import annotations
 
 import re
-from collections import Counter
+from collections import Counter, defaultdict
 
 from businessglossary.model import LANG_PATTERN, PIVOT_LANGUAGE, Concept, Scheme
 
@@ -46,6 +46,33 @@ def _link_problems(concept: Concept, ids: set[str]) -> list[str]:
     return problems
 
 
+def _labels(concept: Concept) -> set[tuple[str, str]]:
+    """Every (language, label) of ``concept``, case and spacing folded."""
+    alts = [(lang, label) for lang, labels in concept.alt_labels.items() for label in labels]
+    return {(lang, " ".join(label.casefold().split())) for lang, label in [*concept.pref_label.items(), *alts]}
+
+
+def _shared_labels(concepts: list[Concept]) -> list[str]:
+    """A label two concepts share is allowed only when each lists the other in ``related``.
+
+    One word for two concepts is how a context silently reuses another's term; saying so in
+    both entries is the acknowledgement (finance-tools ADR-127 section 4, ADR-129 section 3).
+    """
+    owners: dict[tuple[str, str], list[Concept]] = defaultdict(list)
+    for concept in concepts:
+        for key in _labels(concept):
+            owners[key].append(concept)
+    problems = []
+    for (lang, label), sharing in owners.items():
+        for i, a in enumerate(sharing):
+            for b in sharing[i + 1 :]:
+                if b.id not in a.related or a.id not in b.related:
+                    problems.append(
+                        f"{a.id}, {b.id}: share the {lang!r} label {label!r}; each must list the other in related"
+                    )
+    return problems
+
+
 def _broader_cycles(concepts: list[Concept]) -> list[str]:
     parents = {c.id: c.broader for c in concepts}
     problems: list[str] = []
@@ -70,4 +97,4 @@ def validate(schemes: tuple[Scheme, ...]) -> list[str]:
     for concept in concepts:
         problems += _label_problems(concept)
         problems += _link_problems(concept, ids)
-    return problems + _broader_cycles(concepts)
+    return problems + _shared_labels(concepts) + _broader_cycles(concepts)
