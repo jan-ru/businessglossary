@@ -70,10 +70,12 @@ scheme, named after the finance-tools bounded context it serves:
 |---|---|---|
 | `accounting-planning` | Accounting & Planning | `caseware/docs/glossary.md` (Dutch GAAP and RGS) |
 | `governance` | Governance | `a-bos/docs/events/glossary.md` (the a-bos event model) |
+| `investment` | Investment | `a-bos/docs/events/glossary.md`: Investment Opportunity, Position and Custodian, moved out of `governance` on 2026-12-06 |
 | `repository` | none: the repository's own engineering vocabulary | `docs/glossary.md` |
 
 Every imported term is `draft`; links (`broader`/`related`) were added only where the source
 text states them.
 
-Last synced with finance-tools `main` at `6bdd75a` (2026-12-06). Edits made there after that
-commit are not in the YAML; from here on, terms are changed in this repository.
+Last synced with finance-tools `main` at `6bdd75a` (2026-12-06). Since then finance-tools renders
+its glossary pages from a pinned release of this package (its ADR-128), so terms are changed
+here only, and a change reaches finance-tools as a release and a version bump there.

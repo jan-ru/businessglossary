@@ -7,6 +7,9 @@ investment-domain glossary and the repo vocabulary. Everything is imported as ``
 The YAML is the source of truth. The script was re-run once, on 2026-12-06, to take in edits
 made in finance-tools after the first import (finance-tools ``6bdd75a``). It overwrites
 ``businessglossary/glossary/`` wholesale, so running it again would discard every edit made here since.
+
+Retired: finance-tools now renders its glossary pages from this package (its ADR-128), so those
+pages are an output of this repository, not a source for it. Kept for the record; do not run.
 """
 
 from __future__ import annotations
