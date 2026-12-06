@@ -510,7 +510,7 @@ concepts:
 - id: data-only
   pref_label:
     en: data only
-  definition: A member that ships no code (`bypass-selection = true`), such as `clients/tenggara`. Coverage
+  definition: A member that ships no code (`bypass-selection = true`), such as one client's package under `clients/`. Coverage
     reports it as data-only, neither a percentage nor a failure.
   alt_labels:
     en: []
