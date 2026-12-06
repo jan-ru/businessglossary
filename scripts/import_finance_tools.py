@@ -4,7 +4,9 @@ Usage: ``python scripts/import_finance_tools.py /path/to/finance-tools``
 
 Three sources, each becoming one scheme: the Dutch GAAP/RGS glossary (caseware), the a-bos
 investment-domain glossary and the repo vocabulary. Everything is imported as ``draft``.
-After this runs once the YAML is the source of truth and this script is not re-run.
+The YAML is the source of truth. The script was re-run once, on 2026-12-06, to take in edits
+made in finance-tools after the first import (finance-tools ``6bdd75a``). It overwrites
+``glossary/`` wholesale, so running it again would discard every edit made here since.
 """
 
 from __future__ import annotations

@@ -31,19 +31,19 @@ concepts:
   properties:
     source_text:
     - ADR-081
-- id: npm-workspace
+- id: pnpm-workspace
   pref_label:
-    en: npm workspace
+    en: pnpm workspace
   definition: The one JavaScript workspace (`FPA_Arquero`, `excel2budget/frontend`, `B2T/ui2`, the lineage
-    viewer, `ci/js-smoke`), with a single root `package-lock.json`.
+    viewer, `shared-js/errors`, `ci/js-smoke`), listed in `pnpm-workspace.yaml` with a single root `pnpm-lock.yaml`.
   alt_labels:
     en: []
   group: Repo structure
   sources:
-  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0050-workspace-boundaries.md
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0124-the-js-workspace-uses-pnpm.md
   properties:
     source_text:
-    - ADR-050 §3
+    - ADR-124 §3
 - id: product-system
   pref_label:
     en: product system
@@ -523,7 +523,8 @@ concepts:
 - id: ghcr-image
   pref_label:
     en: GHCR image
-  definition: A deployable image built once from a release tag by `publish-images.yml` and pushed to `ghcr.io/jan-ru/finance-tools/<image>`,
+  definition: A deployable image built from a release tag by `publish-images.yml`, when `release-assets.yml`
+    deploys that release (its tag push, or a dispatch with `deploy=true`), and pushed to `ghcr.io/jan-ru/finance-tools/<image>`,
     tagged `<tag>` and `sha-<commit>`.
   alt_labels:
     en: []
