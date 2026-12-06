@@ -101,4 +101,5 @@ def test_markdown_unknown_scheme():
 
 def test_markdown_renders_every_real_scheme():
     for s in bg.load():
-        assert f"# {s.title[s.default_language]}" in to_markdown(bg.load(), s.id)
+        title = s.title.get(s.default_language, s.title["en"])  # the renderer falls back to English
+        assert f"# {title}" in to_markdown(bg.load(), s.id)
