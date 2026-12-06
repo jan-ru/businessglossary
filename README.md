@@ -32,7 +32,11 @@ uv run ty check
 ## Use from another project
 
 The YAML ships inside the package, so a project that depends on `businessglossary` reads
-terms from it instead of keeping a copy:
+terms from it instead of keeping a copy. Pin a release tag:
+
+```bash
+uv add "businessglossary @ git+https://github.com/jan-ru/businessglossary@v0.1.0"
+```
 
 ```python
 import businessglossary as bg
