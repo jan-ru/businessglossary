@@ -23,6 +23,7 @@ uv run python -m businessglossary validate
 uv run python -m businessglossary export --format json --out dist/glossary.json
 uv run python -m businessglossary export --format jsonld --out dist/glossary.jsonld
 uv run python -m businessglossary export --format markdown --scheme governance --out dist/governance.md
+uv run python -m businessglossary export --format markdown --scheme governance --no-title   # to embed in a page
 uv run pytest
 uv run ruff check && uv run ruff format --check
 uv run ty check

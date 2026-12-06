@@ -26,6 +26,9 @@ def _parser() -> argparse.ArgumentParser:
     export = sub.add_parser("export", help="write the glossary as JSON, SKOS JSON-LD or Markdown")
     export.add_argument("--format", choices=[*JSON_EXPORTERS, "markdown"], default="json")
     export.add_argument("--scheme", help="the scheme to render (required for markdown, which is one scheme per file)")
+    export.add_argument(
+        "--no-title", action="store_true", help="markdown: leave out the scheme's heading and description, to embed it"
+    )
     export.add_argument("--out", type=Path, help="output file (default: stdout)")
     return parser
 
@@ -35,6 +38,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "export" and (args.format == "markdown") != (args.scheme is not None):
         parser.error("--scheme is required with --format markdown, and only allowed with it")
+    if args.command == "export" and args.no_title and args.format != "markdown":
+        parser.error("--no-title is only allowed with --format markdown")
     schemes = load_glossary(args.dir)
     problems = validate(schemes)
     if problems:
@@ -46,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.format == "markdown":
         try:
-            text = to_markdown(schemes, args.scheme)
+            text = to_markdown(schemes, args.scheme, title=not args.no_title)
         except KeyError as e:
             parser.error(e.args[0])
     else:
