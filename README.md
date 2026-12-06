@@ -22,6 +22,7 @@ uv run python -m businessglossary export --format json --out dist/glossary.json
 uv run python -m businessglossary export --format jsonld --out dist/glossary.jsonld
 uv run pytest
 uv run ruff check && uv run ruff format --check
+uv run ty check
 ```
 
 ## Term shape
