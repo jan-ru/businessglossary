@@ -35,24 +35,26 @@ class Source:
 
 SOURCES = {
     "caseware": Source(
-        "dutch-gaap",
+        "accounting-planning",
         "caseware/docs/glossary.md",
-        {"en": "Dutch GAAP and RGS", "nl": "Nederlandse jaarrekening en RGS"},
-        "Dutch-accounting terminology used by caseware and the rendered jaarrekening.",
+        {"en": "Accounting and Planning"},
+        "The Accounting & Planning context: Dutch GAAP and RGS terminology used by caseware and the rendered"
+        " jaarrekening.",
         "nl",
     ),
     "abos": Source(
-        "investment",
+        "governance",
         "a-bos/docs/events/glossary.md",
-        {"en": "Investment and governance domain"},
-        "Business concepts of the a-bos event model: investment lifecycle, governance, risk.",
+        {"en": "Governance"},
+        "The Governance context: business concepts of the a-bos event model (investment lifecycle, approvals,"
+        " policies, controls, risk).",
         "en",
     ),
     "repo": Source(
-        "finance-tools-repo",
+        "repository",
         "docs/glossary.md",
         {"en": "finance-tools repository vocabulary"},
-        "Engineering vocabulary of the finance-tools monorepo (structure, gates, release).",
+        "Engineering vocabulary of the finance-tools monorepo (structure, gates, release). Not a domain context.",
         "en",
     ),
 }

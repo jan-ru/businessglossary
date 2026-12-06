@@ -1,8 +1,7 @@
-id: dutch-gaap
+id: accounting-planning
 title:
-  en: Dutch GAAP and RGS
-  nl: Nederlandse jaarrekening en RGS
-description: Dutch-accounting terminology used by caseware and the rendered jaarrekening.
+  en: Accounting and Planning
+description: 'The Accounting & Planning context: Dutch GAAP and RGS terminology used by caseware and the rendered jaarrekening.'
 default_language: nl
 imported_from: finance-tools:caseware/docs/glossary.md
 concepts:

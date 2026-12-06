@@ -1,7 +1,7 @@
-id: investment
+id: governance
 title:
-  en: Investment and governance domain
-description: 'Business concepts of the a-bos event model: investment lifecycle, governance, risk.'
+  en: Governance
+description: 'The Governance context: business concepts of the a-bos event model (investment lifecycle, approvals, policies, controls, risk).'
 default_language: en
 imported_from: finance-tools:a-bos/docs/events/glossary.md
 concepts:
@@ -65,8 +65,8 @@ concepts:
     safekeeping and issues the account statements, contract notes, and holdings
     reports that serve as the **source documents** for that entity's books.
 
-    Generalises beyond securities custodians (VP Bank, for Tenggara) to
-    asset-platform administrators (CrowdRealEstate, for Telco's real-estate loans).
+    Generalises beyond securities custodians (a private bank holding securities) to
+    asset-platform administrators (a crowdfunding platform administering real-estate loans).
     Distinct from a **broker / executing venue** (who transacts) and a
     **counterparty** (the other side of a trade or loan).
 
