@@ -146,6 +146,60 @@ concepts:
     events:
     - BudgetProposed
     - BudgetApproved
+- id: policy
+  pref_label:
+    en: Policy
+  definition: |-
+    A board-approved statement of a legal entity's intent and rules, for example that
+    every tax is filed and paid on time. It sits above the ERM cycle: an objective or a
+    risk appetite names the policy it serves.
+
+    Carries an owner, who approved it and when, and the date of its next review. Scoped
+    to a Legal Entity by `EntityCode`. Approved via `PolicyApproved`; recorded in the
+    policy register
+    ([ADR-116](https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0116-policies-and-procedures-in-the-policy-register.md)).
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0116-policies-and-procedures-in-the-policy-register.md
+  properties:
+    events:
+    - PolicyApproved
+- id: procedure
+  pref_label:
+    en: Procedure
+  definition: |-
+    How a control is carried out, step by step and by whom. The register entry is an
+    index: it points to a document in `a-bos/docs/processes/` (with a BPMN model where
+    the flow earns one, per [ADR-0008](https://github.com/jan-ru/finance-tools/blob/main/a-bos/docs/adr/ADR-0008-Process-Model-And-Activity-Identity.md)),
+    and each control names the procedure that performs it. One procedure can perform
+    several controls.
+
+    Carries a version, an owner, who approved it and when, and the date of its next
+    review. A changed document is re-approved under a new version. Approved via
+    `ProcedureApproved`; recorded in the policy register
+    ([ADR-116](https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0116-policies-and-procedures-in-the-policy-register.md)).
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/a-bos/docs/adr/ADR-0008-Process-Model-And-Activity-Identity.md
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0116-policies-and-procedures-in-the-policy-register.md
+  properties:
+    events:
+    - ProcedureApproved
+- id: objective
+  pref_label:
+    en: Objective
+  definition: |-
+    A business goal a legal entity sets out to achieve: step 1 of the ERM cycle
+    (see [ADR-0007](https://github.com/jan-ru/finance-tools/blob/main/a-bos/docs/adr/ADR-0007-Risk-Cycle.md) §1), set together with the risk
+    appetite. Risks are identified against objectives, so every risk names the
+    objective it threatens.
+
+    Carries one COSO category (operations, reporting or compliance), an owner, and
+    who set it and when. Scoped to a Legal Entity by `EntityCode`. Set via
+    `ObjectiveSet`; recorded in the policy register (ADR-035 §7).
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/a-bos/docs/adr/ADR-0007-Risk-Cycle.md
+  properties:
+    events:
+    - ObjectiveSet
 - id: risk
   pref_label:
     en: Risk
@@ -178,6 +232,9 @@ concepts:
     - ControlLinked
     - ResidualRiskAccepted
     - KRIBreached
+    - IndicatorSet
+    - KCIBreached
+    - BreachResolved
     - RiskRetired
   related:
   - risk-appetite
@@ -186,10 +243,13 @@ concepts:
   pref_label:
     en: Risk Appetite
   definition: |-
-    The amount of risk, per category, a legal entity is willing to accept in pursuit
+    The amount of risk, per category (credit, liquidity, market, FX, operational,
+    compliance — see [ADR-0007](https://github.com/jan-ru/finance-tools/blob/main/a-bos/docs/adr/ADR-0007-Risk-Cycle.md) §1), a legal entity is willing to accept in pursuit
     of its goals — the yardstick residual risk is judged against. A **governance
     decision set up front** (board), not derived after assessment. Set via
     `RiskAppetiteSet`.
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/a-bos/docs/adr/ADR-0007-Risk-Cycle.md
 - id: key-indicators-kri-kci-kpi
   pref_label:
     en: Key Indicators (KRI / KCI / KPI)
@@ -202,5 +262,13 @@ concepts:
     - **KCI** — Key Control Indicator: a metric that a control is operating
       effectively (e.g. % reconciliations passed on time, count of stale valuations).
       Owner: controls / a-bos — it validates the step-4 residual estimate.
+      An on-time KCI is breached by a control that did not run on time, not by one that
+      ran and failed. Each such run is a `KCIBreached`, computed from the register and
+      the evidence store and never recorded. It lasts until the indicator's escalation
+      role records a `BreachResolved` with a note on what was done, and while any breach
+      is unresolved the net rating of the risks those controls treat is unsupported
+      ([ADR-119](https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0119-a-kci-breach-lasts-until-its-resolution-is-recorded.md)).
     - **KPI** — Key Performance Indicator: business performance (return, AUM). Owner:
       operations.
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0119-a-kci-breach-lasts-until-its-resolution-is-recorded.md

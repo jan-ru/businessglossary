@@ -46,3 +46,6 @@ uv run ty check
 `glossary/` was seeded from three finance-tools glossaries (Dutch GAAP/RGS, the a-bos
 investment domain, and the repo vocabulary). Every imported term is `draft`; links
 (`broader`/`related`) were added only where the source text states them.
+
+Last synced with finance-tools `main` at `6bdd75a` (2026-12-06). Edits made there after that
+commit are not in `glossary/`; from here on, terms are changed in this repository.
