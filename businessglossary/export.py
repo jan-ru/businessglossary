@@ -8,6 +8,7 @@ Turtle, ``rdflib.Graph().parse(data=..., format="json-ld")``).
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
 from businessglossary.model import Concept, Scheme
@@ -68,7 +69,7 @@ def to_json(schemes: tuple[Scheme, ...]) -> dict[str, Any]:
     }
 
 
-def _lang_values(by_lang: dict[str, str | tuple[str, ...]]) -> list[dict[str, str]]:
+def _lang_values(by_lang: Mapping[str, str | tuple[str, ...]]) -> list[dict[str, str]]:
     out = []
     for lang, value in by_lang.items():
         for v in [value] if isinstance(value, str) else value:
