@@ -4,6 +4,10 @@ on:
     branches: [master]
   pull_request:
 
+# Read-only by default: neither job writes anything (Scorecard's Token-Permissions check).
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
