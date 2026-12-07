@@ -231,6 +231,13 @@ def test_a_missing_scorecard_file_is_not_measured(tmp_path):
     assert "security" not in _security(tmp_path, "--scorecard", str(tmp_path / "absent.json"))
 
 
+def test_a_scorecard_file_that_is_not_json_is_not_measured(tmp_path, capsys):
+    path = tmp_path / "scorecard.json"
+    path.write_text("{", encoding="utf-8")
+    assert "security" not in _security(tmp_path, "--scorecard", str(path))
+    assert "scorecard not measured" in capsys.readouterr().err
+
+
 @pytest.mark.parametrize("count", ["-1", "x", "1.5"])
 def test_a_bad_secrets_count_is_refused(tmp_path, count):
     base = ["--repo", "a/b", "--ref", "refs/tags/v1", "--commit", SHA, "--out", str(tmp_path / "m.json")]

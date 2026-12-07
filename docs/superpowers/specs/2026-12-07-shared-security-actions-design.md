@@ -63,8 +63,8 @@ A composite action.
 - **Outputs.** `result`: the object as compact JSON, or empty when there is nothing. `file`: the path of a file holding
   it, set only when there is a result.
 - **Permissions are the caller's.** The calling job grants `contents`, `actions`, `checks`, `issues`,
-  `pull-requests`, `statuses` and `security-events`, each `read`, as finance-tools' job does. The README of the
-  action lists them.
+  `pull-requests`, `statuses` and `security-events`, each `read`, as finance-tools' job does. The action's
+  description lists them, and so does ADR-0002.
 
 ### Tests and checks
 
@@ -72,7 +72,8 @@ A composite action.
 - `tests/test_scorecard_shape.py`: pytest runs `jq -f shape.jq` against raw results. Cases: all checks decided; some
   -1 checks, which are left out; none decided, so `checks` is left out; an overall -1, which gives nothing; a missing
   version, which gives nothing; a fractional check score, which is left out.
-- actionlint, which the repository's `tests` workflow already runs, covers both actions.
+- actionlint checks workflows, not `action.yml` files, so it doesn't cover the actions; the gitleaks scan step is tested
+  instead by running it, read from `action.yml`, against a stand-in `gitleaks` (see the plan's "Rulings on the spec").
 
 ### ADR-0002: Scorecard and gitleaks run from shared actions
 

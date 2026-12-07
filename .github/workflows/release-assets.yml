@@ -39,7 +39,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
 
   # OpenSSF Scorecard of the repository as it is during this run (jan-ru/control-tower ADR-0009), with the
-  # shared action (jan-ru/.github ADR-0002). No checkout: only the pinned binary sees the token's read scopes.
+  # shared action (jan-ru/.github ADR-0002). No checkout, so no code from this repository runs with the token's
+  # wider read scopes: only the pinned, hash-checked Scorecard binary gets the token; upload-artifact, which
+  # follows it, gets none.
   scorecard:
     runs-on: ubuntu-latest
     timeout-minutes: 10
