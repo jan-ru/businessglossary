@@ -13,6 +13,7 @@ exported as JSON (for apps), JSON-LD (for semantic tooling) and Markdown (for do
 | `businessglossary/validate.py` | Unique ids, links resolve, no `broader` cycles, `en` label required, a label two concepts share only when each lists the other in `related`, a verbatim match names its version and license (one per term) |
 | `businessglossary/export.py` | `to_json` (adds `narrower`, symmetric `related`) and `to_jsonld` (SKOS) |
 | `businessglossary/markdown.py` | `to_markdown`: one scheme as a Markdown page, deterministic, with an anchor per term |
+| `ui/` | SvelteKit browse/search site, prerendered and deployed to a Cloudflare Worker (see `ui/README.md`) |
 | `scripts/import_finance_tools.py` | One-off migration from the finance-tools Markdown glossaries |
 
 ## Use
