@@ -46,6 +46,17 @@ def _link_problems(concept: Concept, ids: set[str]) -> list[str]:
     return problems
 
 
+def _match_problems(concept: Concept) -> list[str]:
+    """A verbatim definition credits exactly one source, with the release and license it came under."""
+    verbatim = [m for m in concept.matches if m.verbatim]
+    problems = []
+    if len(verbatim) > 1:
+        problems.append(f"{concept.id}: only one match can be verbatim")
+    for m in verbatim:
+        problems += [f"{concept.id}: verbatim match needs a {f}" for f in ("version", "license") if not getattr(m, f)]
+    return problems
+
+
 def _labels(concept: Concept) -> set[tuple[str, str]]:
     """Every (language, label) of ``concept``, case and spacing folded."""
     alts = [(lang, label) for lang, labels in concept.alt_labels.items() for label in labels]
@@ -97,4 +108,5 @@ def validate(schemes: tuple[Scheme, ...]) -> list[str]:
     for concept in concepts:
         problems += _label_problems(concept)
         problems += _link_problems(concept, ids)
+        problems += _match_problems(concept)
     return problems + _shared_labels(concepts) + _broader_cycles(concepts)

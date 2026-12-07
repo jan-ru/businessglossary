@@ -12,7 +12,7 @@ from collections.abc import Mapping
 
 from businessglossary import __version__
 from businessglossary.export import inverse_links
-from businessglossary.model import PIVOT_LANGUAGE, Concept, Scheme
+from businessglossary.model import PIVOT_LANGUAGE, Concept, Match, Scheme
 
 
 def _pick(by_lang: Mapping[str, str], lang: str) -> str:
@@ -21,6 +21,12 @@ def _pick(by_lang: Mapping[str, str], lang: str) -> str:
 
 def _humanize(key: str) -> str:
     return key.replace("_", " ").capitalize()
+
+
+def _match_ref(m: Match) -> str:
+    """``FINOS CDM 6.0.0 [`cdm.x.Y`](url)``, or the source linked by name when the match has no id."""
+    name = " ".join(x for x in (m.source, m.version) if x)
+    return f"{name} [`{m.id}`]({m.url})" if m.id else f"[{name}]({m.url})"
 
 
 def to_markdown(schemes: tuple[Scheme, ...], scheme_id: str, *, title: bool = True) -> str:
@@ -57,6 +63,9 @@ def to_markdown(schemes: tuple[Scheme, ...], scheme_id: str, *, title: bool = Tr
         if others:
             lines += ["*" + "; ".join(others) + "*", ""]
         lines += [c.definition.strip(), ""]
+        verbatim = next((m for m in c.matches if m.verbatim), None)
+        if verbatim:
+            lines += [f"*Definition from {_match_ref(verbatim)}, license {verbatim.license}.*", ""]
         facts: list[tuple[str, str]] = []
         alt = [a for code in sorted(c.alt_labels) for a in c.alt_labels[code]]
         if alt:
@@ -65,6 +74,8 @@ def to_markdown(schemes: tuple[Scheme, ...], scheme_id: str, *, title: bool = Tr
             if ids:
                 facts.append((name, ", ".join(ref(i) for i in ids)))
         facts += [(_humanize(k), ", ".join(v)) for k, v in c.properties.items() if v]
+        if c.matches:
+            facts.append(("Matches", "; ".join(f"{m.type}: {_match_ref(m)}" for m in c.matches)))
         if c.sources:
             facts.append(("Sources", ", ".join(f"<{s}>" for s in c.sources)))
         facts.append(("Status", c.status + (f" (owner: {c.owner})" if c.owner else "")))
