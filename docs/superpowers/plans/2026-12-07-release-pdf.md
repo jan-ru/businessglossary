@@ -300,13 +300,28 @@ def _concept(cid: str, definition: str = "A term.", **kw) -> dict:
 
 
 def _scheme(sid: str, *concepts: dict) -> dict:
-    return {"id": sid, "title": {"en": f"Scheme {sid.upper()}"}, "description": f"About {sid}.", "concepts": list(concepts)}
+    return {
+        "id": sid,
+        "title": {"en": f"Scheme {sid.upper()}"},
+        "description": f"About {sid}.",
+        "concepts": list(concepts),
+    }
 
 
 def _git(repo: Path, *args: str, date: str = "2026-01-01T12:00:00+00:00") -> str:
     env = {**os.environ, "GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date}
-    cmd = ["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false",
-           "-c", "tag.gpgsign=false", *args]
+    cmd = [
+        "git",
+        "-c",
+        "user.name=test",
+        "-c",
+        "user.email=test@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+        "-c",
+        "tag.gpgsign=false",
+        *args,
+    ]
     return subprocess.run(cmd, cwd=repo, env=env, check=True, capture_output=True, text=True).stdout
 
 
@@ -342,8 +357,12 @@ def glossary_repo(tmp_path: Path) -> Path:
         "v0.2.0",
         "2026-02-20T12:00:00+00:00",
         {
-            "a": _scheme("a", _concept("x", "New, with **bold** & <angle>.", related=["z"]), _concept("z", related=["x"])),
-            "b": _scheme("b", _concept("v", pref_label={"en": "V", "nl": "Vau"}, status="approved"), _concept("w", broader=["v"])),
+            "a": _scheme(
+                "a", _concept("x", "New, with **bold** & <angle>.", related=["z"]), _concept("z", related=["x"])
+            ),
+            "b": _scheme(
+                "b", _concept("v", pref_label={"en": "V", "nl": "Vau"}, status="approved"), _concept("w", broader=["v"])
+            ),
         },
     )
     return repo
@@ -496,7 +515,9 @@ def release(repo: Path, tag: str) -> Release:
     commit = f"{tag}^{{commit}}"
     date = _git(repo, "log", "-1", "--format=%cs", commit).strip()
     short = _git(repo, "rev-parse", "--short=8", commit).strip()
-    paths = [p for p in _git(repo, "ls-tree", "--name-only", commit, f"{GLOSSARY_PATH}/").split() if p.endswith(".yaml")]
+    paths = [
+        p for p in _git(repo, "ls-tree", "--name-only", commit, f"{GLOSSARY_PATH}/").split() if p.endswith(".yaml")
+    ]
     schemes = []
     for path in sorted(paths):
         try:
@@ -822,16 +843,24 @@ def _grid(cells: Sequence[list[Flowable]]) -> Table:
 
 def _kpi_row(tiles: Sequence[tuple[str, str]]) -> Table:
     cells = [[Paragraph(n, st.kpi_num), Paragraph(lbl, st.kpi_lbl)] for n, lbl in tiles]
-    style = TableStyle([*CARD.getCommands(), ("LINEABOVE", (0, 0), (-1, -1), 1.6, st.ACCENT),
-                        ("LINEAFTER", (0, 0), (-2, -1), 4, "white"), ("BOTTOMPADDING", (0, 0), (-1, -1), 7)])
+    style = TableStyle(
+        [
+            *CARD.getCommands(),
+            ("LINEABOVE", (0, 0), (-1, -1), 1.6, st.ACCENT),
+            ("LINEAFTER", (0, 0), (-2, -1), 4, "white"),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+        ]
+    )
     return Table([cells], colWidths=[st.WIDTH / len(cells)] * len(cells), style=style)
 
 
 def cover(rel: Release, contents: Sequence[tuple[str, str, str]]) -> list[Flowable]:
     """The cover: title, subtitle, the release line and the contents with page numbers."""
     toc = Table(
-        [[[Paragraph(f"<b>{t}</b>", st.toc_txt), Paragraph(d, st.toc_desc)], Paragraph(n, st.toc_num)]
-         for t, d, n in contents],
+        [
+            [[Paragraph(f"<b>{t}</b>", st.toc_txt), Paragraph(d, st.toc_desc)], Paragraph(n, st.toc_num)]
+            for t, d, n in contents
+        ],
         colWidths=[st.WIDTH - 28 * mm, 28 * mm],
         style=TableStyle(
             [
@@ -875,23 +904,32 @@ def glance(schemes: tuple[Scheme, ...]) -> list[Flowable]:
         (str(sum(len(c.broader) + len(c.related) for c in concepts)), "links (broader and related)"),
     ]
     cards = [
-        [Paragraph(inline(scheme_title(s)), st.head), Paragraph(inline(s.description), st.body),
-         Paragraph(_status_line(s.concepts), st.tag)]
+        [
+            Paragraph(inline(scheme_title(s)), st.head),
+            Paragraph(inline(s.description), st.body),
+            Paragraph(_status_line(s.concepts), st.tag),
+        ]
         for s in schemes
     ]
-    return [*_heading("The glossary at a glance", "Every scheme and how many of its terms are approved."),
-            _kpi_row(tiles), Spacer(1, 10), _grid(cards)]
+    return [
+        *_heading("The glossary at a glance", "Every scheme and how many of its terms are approved."),
+        _kpi_row(tiles),
+        Spacer(1, 10),
+        _grid(cards),
+    ]
 
 
 def changes(rel: Release, previous: Release | None, change: Change | None) -> list[Flowable]:
     """Added, removed and changed terms since the previous release; the first release says so."""
     title = f"What changed in {escape(rel.tag)}"
     if previous is None or change is None:
-        return [*_heading(title, "There is no earlier release to compare with."),
-                Paragraph(f"First release: {_terms(rel.schemes)} terms.", st.lead)]
+        return [
+            *_heading(title, "There is no earlier release to compare with."),
+            Paragraph(f"First release: {_terms(rel.schemes)} terms.", st.lead),
+        ]
     labels = labels_of(rel.schemes)
     scheme_of = {c.id: scheme_title(s) for s in rel.schemes for c in s.concepts}
-    added = [f"{inline(labels[i])} <font color=\"#555555\">({inline(scheme_of[i])})</font>" for i in change.added]
+    added = [f'{inline(labels[i])} <font color="#555555">({inline(scheme_of[i])})</font>' for i in change.added]
     removed = [escape(i) for i in change.removed]
     changed = [f"{inline(labels[i])}: {', '.join(fields)}" for i, fields in change.changed]
     return [
@@ -915,8 +953,11 @@ def history_table(rows: Sequence[HistoryRow]) -> list[Flowable]:
     header = ["Release", "Date", "Terms", "Added", "Removed", "Changed"]
     cells = [[Paragraph(h, st.th) for h in header]]
     cells += [
-        [Paragraph(escape(r.tag), st.td), Paragraph(r.date, st.td),
-         *(Paragraph(c, st.tdr) for c in [str(r.terms), *counts(r)])]
+        [
+            Paragraph(escape(r.tag), st.td),
+            Paragraph(r.date, st.td),
+            *(Paragraph(c, st.tdr) for c in [str(r.terms), *counts(r)]),
+        ]
         for r in rows
     ]
     table = Table(cells, colWidths=[st.WIDTH * w for w in (0.2, 0.2, 0.15, 0.15, 0.15, 0.15)], repeatRows=1)
@@ -944,9 +985,14 @@ def _term_card(c: Concept, labels: Mapping[str, str]) -> Table:
     if alts:
         content.append(Paragraph("Also: " + "; ".join(inline(a) for a in alts), st.tag))
     for text, is_bullet in blocks(c.definition):
-        content.append(Paragraph(inline(text), st.bullet, bulletText="•") if is_bullet else Paragraph(inline(text), st.body))
-    meta = [f"{name}: " + ", ".join(inline(labels.get(i, i)) for i in ids)
-            for name, ids in (("Broader", c.broader), ("Related", c.related)) if ids]
+        content.append(
+            Paragraph(inline(text), st.bullet, bulletText="•") if is_bullet else Paragraph(inline(text), st.body)
+        )
+    meta = [
+        f"{name}: " + ", ".join(inline(labels.get(i, i)) for i in ids)
+        for name, ids in (("Broader", c.broader), ("Related", c.related))
+        if ids
+    ]
     content.append(Paragraph(" · ".join([*meta, f"Status: {c.status}"]), st.tag))
     return _card(content)
 
@@ -1036,8 +1082,15 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_anchor_pages():
-    story = [Paragraph("cover", st.body), PageBreak(), Anchor("one"), Paragraph("1", st.body),
-             PageBreak(), Anchor("two"), Paragraph("2", st.body)]
+    story = [
+        Paragraph("cover", st.body),
+        PageBreak(),
+        Anchor("one"),
+        Paragraph("1", st.body),
+        PageBreak(),
+        Anchor("two"),
+        Paragraph("2", st.body),
+    ]
     pages = write_pdf(story, io.BytesIO(), release_date="2026-01-01", file_name="x.pdf", title="t")
     assert pages == {"one": 2, "two": 3}
 
@@ -1068,8 +1121,9 @@ def test_a_failed_build_leaves_nothing(glossary_repo: Path, tmp_path: Path):
 
 
 def test_the_real_glossary_builds(tmp_path: Path):
-    found = subprocess.run(["git", "tag", "--list", "v*", "--sort=v:refname"], cwd=ROOT,
-                           capture_output=True, text=True, check=False).stdout.split()
+    found = subprocess.run(
+        ["git", "tag", "--list", "v*", "--sort=v:refname"], cwd=ROOT, capture_output=True, text=True, check=False
+    ).stdout.split()
     if not found:
         pytest.skip("this checkout has no release tags (CI checks out without them)")
     assert build(found[-1], tmp_path / "real.pdf", ROOT).read_bytes().startswith(b"%PDF")
@@ -1234,13 +1288,28 @@ def build(release: str, out: Path, repo: Path = Path(".")) -> Path:
     labels = pages.labels_of(rel.schemes)
     since = f"Added, removed and changed terms since {previous.tag}" if previous else "The first release"
     sections: list[tuple[str, str, str, Callable[[], list[Flowable]]]] = [
-        ("glance", "The glossary at a glance", "Totals, and the terms per scheme and status",
-         lambda: pages.glance(rel.schemes)),
+        (
+            "glance",
+            "The glossary at a glance",
+            "Totals, and the terms per scheme and status",
+            lambda: pages.glance(rel.schemes),
+        ),
         ("changes", f"What changed in {inline(rel.tag)}", since, lambda: pages.changes(rel, previous, change)),
-        ("history", "Release history", "Every release, with its terms and changes",
-         lambda: pages.history_table(history_rows(releases))),
-        *((f"scheme:{s.id}", inline(pages.scheme_title(s)), f"{len(s.concepts)} terms",
-           (lambda s=s: pages.scheme_section(s, labels))) for s in rel.schemes),
+        (
+            "history",
+            "Release history",
+            "Every release, with its terms and changes",
+            lambda: pages.history_table(history_rows(releases)),
+        ),
+        *(
+            (
+                f"scheme:{s.id}",
+                inline(pages.scheme_title(s)),
+                f"{len(s.concepts)} terms",
+                (lambda s=s: pages.scheme_section(s, labels)),
+            )
+            for s in rel.schemes
+        ),
     ]
 
     def story(at: Mapping[str, int]) -> list[Flowable]:
