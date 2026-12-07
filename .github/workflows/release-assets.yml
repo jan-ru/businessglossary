@@ -1,7 +1,8 @@
 name: Release assets
-# What every release carries: the glossary as a PDF, and metrics.json, the measurements of the
-# code at the tag that jan-ru/control-tower collects. Runs when a release is published; run it
-# by hand, with the tag input, for an existing release.
+# What every release carries: the glossary as a PDF; metrics.json, the measurements of the
+# code at the tag; and sbom.cdx.json, its dependencies. jan-ru/control-tower collects both
+# JSON files, and checks the SBOM against OSV on every run. Runs when a release is published;
+# run it by hand, with the tag input, for an existing release.
 on:
   release:
     types: [published]
@@ -83,5 +84,35 @@ jobs:
             --gate "pytest=$pytest" --out ../metrics.json
           cat ../metrics.json
       - run: gh release upload "$TAG" metrics.json --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  sbom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      # The tag: the SBOM is read from its uv.lock, and nothing is installed.
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.0
+      # CycloneDX 1.5 of the runtime dependencies, the pdf extra's included: anyone who installs
+      # businessglossary[pdf] gets them. The project itself is metadata.component, not a component.
+      - name: Write the SBOM
+        run: |
+          uv export --frozen --format cyclonedx1.5 --no-dev --all-extras > sbom.cdx.json
+          python3 -c "
+          import json, sys
+          bom = json.load(open('sbom.cdx.json', encoding='utf-8'))
+          if bom.get('bomFormat') != 'CycloneDX':
+              sys.exit('sbom.cdx.json is not a CycloneDX SBOM')
+          print(len(bom.get('components', [])), 'components:', *(c.get('purl') for c in bom.get('components', [])))
+          "
+      - run: gh release upload "$TAG" sbom.cdx.json --clobber
         env:
           GH_TOKEN: ${{ github.token }}
