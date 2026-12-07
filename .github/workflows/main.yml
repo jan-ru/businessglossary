@@ -23,3 +23,23 @@ jobs:
       - run: uv run ruff format --check
       - run: uv run ty check
       - run: uv run pytest
+
+  # No secrets in a pull request's own commits (jan-ru/control-tower ADR-0011), with the shared action
+  # (jan-ru/.github ADR-0002) and .gitleaks.toml. Pull requests only: a push to master carries commits
+  # that were checked here.
+  secrets:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # both of the pull request's ends
+          persist-credentials: false
+      - uses: jan-ru/.github/actions/gitleaks@92741107e3cb1b695aad4881c4878fd886a61aa9
+        with:
+          scan: commits
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}

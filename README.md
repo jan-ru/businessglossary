@@ -54,13 +54,17 @@ by hand, with the `tag` input, for an existing release.
 - `businessglossary-<tag>.pdf`: an overview of the glossary at that tag, what changed since the
   previous tag, the release history, and every term.
 - `metrics.json`: the code at the tag, measured. It holds line coverage, the test counts, lint
-  and type errors, and whether each of CI's checks passed. It is written in
-  [jan-ru/control-tower](https://github.com/jan-ru/control-tower)'s metrics format v1, and
-  control-tower collects it into its cross-repository report. `scripts/release_metrics.py`
-  writes it.
+  and type errors, and whether each of CI's checks passed. It also holds the OpenSSF
+  Scorecard result and the number of secrets gitleaks finds in the files at the tag. It is
+  written in [jan-ru/control-tower](https://github.com/jan-ru/control-tower)'s metrics format
+  v1, and control-tower collects it into its cross-repository report.
+  `scripts/release_metrics.py` writes it.
 - `sbom.cdx.json`: a CycloneDX 1.5 SBOM of the runtime dependencies at the tag, the `pdf`
   extra's included. It is read from `uv.lock` by `uv export`. control-tower checks it against
   OSV on every collection, so an advisory published after a release still shows against it.
+
+Scorecard and gitleaks run from shared actions in [jan-ru/.github](https://github.com/jan-ru/.github) (its ADR-0002).
+Every pull request is also checked for secrets in its own commits, with `.gitleaks.toml`.
 
 To build the PDF locally, from a checkout with its tags:
 
