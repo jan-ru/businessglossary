@@ -47,7 +47,7 @@ bg.label("eigen-vermogen", "nl")  # "Eigen vermogen"; falls back to English
 
 ## Release assets
 
-Every GitHub release carries two files, which the `Release assets` workflow
+Every GitHub release carries three files, which the `Release assets` workflow
 (`.github/workflows/release-assets.yml`) builds and attaches when a release is published. Run it
 by hand, with the `tag` input, for an existing release.
 
@@ -58,6 +58,9 @@ by hand, with the `tag` input, for an existing release.
   [jan-ru/control-tower](https://github.com/jan-ru/control-tower)'s metrics format v1, and
   control-tower collects it into its cross-repository report. `scripts/release_metrics.py`
   writes it.
+- `sbom.cdx.json`: a CycloneDX 1.5 SBOM of the runtime dependencies at the tag, the `pdf`
+  extra's included. It is read from `uv.lock` by `uv export`. control-tower checks it against
+  OSV on every collection, so an advisory published after a release still shows against it.
 
 To build the PDF locally, from a checkout with its tags:
 
