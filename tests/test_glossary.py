@@ -5,7 +5,7 @@ import pytest
 import businessglossary as bg
 from businessglossary.export import to_json, to_jsonld
 from businessglossary.markdown import to_markdown
-from businessglossary.model import Concept, Scheme
+from businessglossary.model import Concept, Match, Scheme
 from businessglossary.validate import validate
 
 
@@ -129,3 +129,36 @@ def test_markdown_without_title_and_ungrouped_terms():
     assert '<a id="a"></a>\n\n## a\n' in md  # no groups: terms are ## headings
     assert "## Other" not in md
     assert "# S\n" in to_markdown(schemes, "s")  # title is the default
+
+
+CDM_URL = "https://cdm.finos.org/docs/event-model"
+
+
+def cdm(**kw) -> Match:
+    fields = {"type": "exact", "source": "FINOS CDM", "id": "cdm.event.common.TradeState", "url": CDM_URL}
+    return Match.model_validate({**fields, **kw})
+
+
+def test_verbatim_match_needs_version_and_license_and_is_unique():
+    problems = validate(scheme(concept("a", matches=(cdm(verbatim=True),))))
+    assert "a: verbatim match needs a version" in problems and "a: verbatim match needs a license" in problems
+    full = cdm(verbatim=True, version="6.0.0", license="Apache-2.0")
+    assert validate(scheme(concept("a", matches=(full, cdm())))) == []
+    assert "a: only one match can be verbatim" in validate(scheme(concept("a", matches=(full, full))))
+
+
+def test_match_url_must_be_http():
+    with pytest.raises(ValueError):
+        cdm(url="cdm.event.common.TradeState")
+
+
+def test_matches_in_jsonld_and_markdown():
+    c = concept("a", matches=(cdm(verbatim=True, version="6.0.0", license="Apache-2.0"), cdm(type="close")))
+    node = next(n for n in to_jsonld(scheme(c))["@graph"] if n["@type"] == "skos:Concept")
+    assert node["skos:exactMatch"] == [{"@id": CDM_URL}] and node["skos:closeMatch"] == [{"@id": CDM_URL}]
+    assert node["dcterms:source"] == [{"@id": CDM_URL}] and node["bg:definitionLicense"] == "Apache-2.0"
+    assert to_json(scheme(c))["concepts"][0]["matches"][0]["verbatim"] is True
+    md = to_markdown(scheme(c), "s")
+    ref = f"FINOS CDM 6.0.0 [`cdm.event.common.TradeState`]({CDM_URL})"
+    assert f"d\n\n*Definition from {ref}, license Apache-2.0.*" in md
+    assert f"- **Matches:** exact: {ref}; close: FINOS CDM [`cdm.event.common.TradeState`]({CDM_URL})" in md

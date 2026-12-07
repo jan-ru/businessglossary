@@ -10,7 +10,7 @@ exported as JSON (for apps), JSON-LD (for semantic tooling) and Markdown (for do
 | `businessglossary/glossary/*.yaml` | The terms: one file per scheme (source of truth), shipped inside the package |
 | `businessglossary/lookup.py` | `load()`, `concept(id)`, `label(id, lang)` over the packaged glossary |
 | `businessglossary/model.py` | Frozen pydantic model: `Scheme`, `Concept` |
-| `businessglossary/validate.py` | Unique ids, links resolve, no `broader` cycles, `en` label required, a label two concepts share only when each lists the other in `related` |
+| `businessglossary/validate.py` | Unique ids, links resolve, no `broader` cycles, `en` label required, a label two concepts share only when each lists the other in `related`, a verbatim match names its version and license (one per term) |
 | `businessglossary/export.py` | `to_json` (adds `narrower`, symmetric `related`) and `to_jsonld` (SKOS) |
 | `businessglossary/markdown.py` | `to_markdown`: one scheme as a Markdown page, deterministic, with an anchor per term |
 | `scripts/import_finance_tools.py` | One-off migration from the finance-tools Markdown glossaries |
@@ -56,6 +56,14 @@ bg.label("eigen-vermogen", "nl")  # "Eigen vermogen"; falls back to English
   related: [...]              # skos:related (symmetric in the export)
   group: ...                  # heading it was listed under
   sources: [https://...]
+  matches:                    # mappings to external vocabularies, e.g. FINOS CDM
+  - type: exact               # exact | close | broad | narrow | related -> skos:<type>Match
+    source: FINOS CDM
+    id: cdm.event.common.TradeState
+    url: https://...
+    version: 6.0.0            # the release mapped against
+    license: Apache-2.0       # SPDX id; with version, required when verbatim
+    verbatim: true            # the definition is copied word-for-word; exports credit it
   properties: {states: [...], events: [...]}   # domain attributes SKOS has no slot for
   status: draft               # draft | approved | deprecated (approved needs an owner)
   owner: ...
