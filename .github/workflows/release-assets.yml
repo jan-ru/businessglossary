@@ -1,0 +1,87 @@
+name: Release assets
+# What every release carries: the glossary as a PDF, and metrics.json, the measurements of the
+# code at the tag that jan-ru/control-tower collects. Runs when a release is published; run it
+# by hand, with the tag input, for an existing release.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release tag to build the assets for, e.g. v0.1.2"
+        required: true
+
+permissions: {}
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      # Check out the default branch, not the tag: the PDF code is always the newest,
+      # and the tag's glossary is read from git history, so no content changes.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.0
+      - run: uv sync --locked --extra pdf
+      - run: uv run python -m businessglossary pdf --release "$TAG" --out "businessglossary-$TAG.pdf"
+      - run: gh release upload "$TAG" "businessglossary-$TAG.pdf" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      # The default branch for the script, which only needs the standard library, so it
+      # works for tags older than itself.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      # The tag, in release/: what is measured, with its own lockfile, config and tests.
+      # Its tags too, as in CI, so the tests that read the release history run.
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          path: release
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.0
+      - name: Measure the code at the tag
+        working-directory: release
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPO: ${{ github.repository }}
+        run: |
+          uv sync --locked
+          # CI's gates, each run to the end: a failure is reported in metrics.json, not hidden.
+          set +e
+          uv run ruff check --output-format json > ../ruff.json; ruff_check=$?
+          uv run ruff format --check; ruff_format=$?
+          uv run ty check --output-format concise > ../ty.txt; ty=$?
+          uv run --with pytest-cov pytest --cov=businessglossary --cov-report=json:../coverage.json \
+            --junitxml=../junit.xml; pytest=$?
+          set -e
+          python3 ../scripts/release_metrics.py \
+            --repo "$REPO" --ref "refs/tags/$TAG" --commit "$(git rev-parse HEAD)" --run-url "$RUN_URL" \
+            --junit ../junit.xml --coverage ../coverage.json --ruff ../ruff.json --ty ../ty.txt \
+            --gate "ruff check=$ruff_check" --gate "ruff format=$ruff_format" --gate "ty=$ty" \
+            --gate "pytest=$pytest" --out ../metrics.json
+          cat ../metrics.json
+      - run: gh release upload "$TAG" metrics.json --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
