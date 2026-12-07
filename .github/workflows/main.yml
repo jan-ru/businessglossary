@@ -38,7 +38,7 @@ jobs:
         with:
           fetch-depth: 0 # both of the pull request's ends
           persist-credentials: false
-      - uses: jan-ru/.github/actions/gitleaks@92741107e3cb1b695aad4881c4878fd886a61aa9
+      - uses: jan-ru/.github/actions/gitleaks@92741107e3cb1b695aad4881c4878fd886a61aa9 # 2026.12.07
         with:
           scan: commits
           base: ${{ github.event.pull_request.base.sha }}
