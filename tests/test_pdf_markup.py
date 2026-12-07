@@ -1,5 +1,9 @@
 """Markdown in labels and definitions becomes reportlab paragraph markup."""
 
+import pytest
+from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.platypus import Paragraph
+
 from businessglossary.pdf.markup import blocks, inline
 
 
@@ -44,3 +48,56 @@ def test_core_import_does_not_load_reportlab():
 
     code = "import sys, businessglossary; businessglossary.load(); assert 'reportlab' not in sys.modules"
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+def test_link_target_is_not_emphasised():
+    assert inline("[a](https://x/*foo*/b)") == '<link href="https://x/*foo*/b" color="#1f4e79">a</link>'
+
+
+def test_link_target_keeps_double_asterisks():
+    assert inline("[a](https://x/a**b**c)") == '<link href="https://x/a**b**c" color="#1f4e79">a</link>'
+
+
+def test_link_target_keeps_underscores():
+    assert inline("[a](https://x/a_b_c)") == '<link href="https://x/a_b_c" color="#1f4e79">a</link>'
+
+
+def test_link_target_keeps_backticks():
+    assert inline("[a](https://x/`b`)") == '<link href="https://x/`b`" color="#1f4e79">a</link>'
+
+
+def test_link_target_escapes_double_quote():
+    assert inline('[a](https://x/"q")') == '<link href="https://x/&quot;q&quot;" color="#1f4e79">a</link>'
+
+
+def test_link_label_is_emphasised():
+    assert inline("[**a**](https://x)") == '<link href="https://x" color="#1f4e79"><b>a</b></link>'
+
+
+def test_triple_asterisk_is_bold_italic():
+    assert inline("***x***") == "<b><i>x</i></b>"
+
+
+def test_overlapping_emphasis_falls_back_to_plain_text():
+    assert inline("**a *b** c*") == "**a *b** c*"
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "[a](https://x/*foo*/b)",
+        "[a](https://x/a**b**c)",
+        "[a](https://x/`b`)",
+        '[a](https://x/"q")',
+        "[**a**](https://x)",
+        "***x***",
+        "**a *b** c*",
+        "a < b & c > d",
+        "**RJ** (*Raad*) and `alm`",
+        "`a*b*c`",
+        "see [ADR-0006](https://example.org/a?x=1&y=2)",
+        "a * b",
+    ],
+)
+def test_output_is_accepted_by_reportlab(source):
+    Paragraph(inline(source), getSampleStyleSheet()["Normal"])
