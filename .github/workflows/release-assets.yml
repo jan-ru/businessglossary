@@ -38,8 +38,38 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+  # OpenSSF Scorecard of the repository as it is during this run (jan-ru/control-tower ADR-0009), with the
+  # shared action (jan-ru/.github ADR-0002). No checkout, so no code from this repository runs with the token's
+  # wider read scopes: only the pinned, hash-checked Scorecard binary gets the token; upload-artifact, which
+  # follows it, gets none.
+  scorecard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      issues: read
+      pull-requests: read
+      statuses: read
+      security-events: read
+    steps:
+      - id: scorecard
+        uses: jan-ru/.github/actions/scorecard@92741107e3cb1b695aad4881c4878fd886a61aa9 # 2026.12.07
+        with:
+          token: ${{ github.token }}
+      - if: steps.scorecard.outputs.file != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: scorecard
+          path: ${{ steps.scorecard.outputs.file }}
+          if-no-files-found: error
+          overwrite: true # a re-run uploads the same name again
+
   metrics:
     runs-on: ubuntu-latest
+    needs: scorecard
+    if: ${{ !cancelled() }}
     timeout-minutes: 15
     permissions:
       contents: write
@@ -61,12 +91,27 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
           persist-credentials: false
+      # The secrets in the files tracked at the tag (ADR-0011), before anything writes into release/.
+      # A failed scan leaves the count out; it never stops the metrics.
+      - id: secrets
+        continue-on-error: true
+        uses: jan-ru/.github/actions/gitleaks@92741107e3cb1b695aad4881c4878fd886a61aa9 # 2026.12.07
+        with:
+          scan: tree
+          path: release
+      - name: Fetch the Scorecard result, if there is one
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: scorecard
+          path: scorecard
       - uses: astral-sh/setup-uv@v10.4.0
       - name: Measure the code at the tag
         working-directory: release
         env:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           REPO: ${{ github.repository }}
+          SECRETS_FOUND: ${{ steps.secrets.outputs.count }}
         run: |
           uv sync --locked
           # CI's gates, each run to the end: a failure is reported in metrics.json, not hidden.
@@ -81,7 +126,9 @@ jobs:
             --repo "$REPO" --ref "refs/tags/$TAG" --commit "$(git rev-parse HEAD)" --run-url "$RUN_URL" \
             --junit ../junit.xml --coverage ../coverage.json --ruff ../ruff.json --ty ../ty.txt \
             --gate "ruff check=$ruff_check" --gate "ruff format=$ruff_format" --gate "ty=$ty" \
-            --gate "pytest=$pytest" --out ../metrics.json
+            --gate "pytest=$pytest" \
+            --scorecard ../scorecard/scorecard.json --secrets-found "$SECRETS_FOUND" \
+            --out ../metrics.json
           cat ../metrics.json
       - run: gh release upload "$TAG" metrics.json --clobber
         env:

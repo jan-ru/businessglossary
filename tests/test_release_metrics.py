@@ -169,3 +169,79 @@ def test_an_unreadable_report_counts_as_not_measured(tmp_path, capsys):
     jsonschema.validate(data, SCHEMA)
     assert "quality" not in data
     assert capsys.readouterr().err.count("not measured") == 4
+
+
+SCORECARD = {"version": "v5.7.0", "score": 5.5, "checks": {"Binary-Artifacts": 10, "SAST": 0}}
+
+
+def _security(tmp_path, *extra: str) -> dict:
+    data = _main(tmp_path, _inputs(tmp_path), GREEN, *extra)
+    jsonschema.validate(data, SCHEMA)
+    return data
+
+
+def test_scorecard_and_secrets(tmp_path):
+    card = tmp_path / "scorecard.json"
+    card.write_text(json.dumps(SCORECARD), encoding="utf-8")
+    data = _security(tmp_path, "--scorecard", str(card), "--secrets-found", "0")
+    assert data["security"] == {"scorecard": SCORECARD, "secrets_found": 0}
+
+
+def test_scorecard_only(tmp_path):
+    card = tmp_path / "scorecard.json"
+    card.write_text(json.dumps({"version": "v5.7.0", "score": 4}), encoding="utf-8")
+    assert _security(tmp_path, "--scorecard", str(card))["security"] == {"scorecard": {"version": "v5.7.0", "score": 4}}
+
+
+def test_secrets_only(tmp_path):
+    assert _security(tmp_path, "--secrets-found", "3")["security"] == {"secrets_found": 3}
+
+
+def test_no_security_field_without_either(tmp_path):
+    assert "security" not in _security(tmp_path)
+
+
+def test_an_empty_secrets_count_is_not_measured(tmp_path):
+    # the workflow passes the scan's output, which is empty when the scan failed
+    assert "security" not in _security(tmp_path, "--secrets-found", "")
+
+
+@pytest.mark.parametrize(
+    "card",
+    [
+        {"score": 5.5},
+        {"version": "", "score": 5.5},
+        {"version": "v5.7.0", "score": 11},
+        {"version": "v5.7.0", "score": True},
+        {"version": "v5.7.0", "score": 5, "checks": {"SAST": 7.5}},
+        {"version": "v5.7.0", "score": 5, "checks": {"SAST": 11}},
+        {"version": "v5.7.0", "score": 5, "checks": {"not a check name": 1}},
+        {"version": "v5.7.0", "score": 5, "checks": {}},
+        [1, 2],
+    ],
+)
+def test_a_malformed_scorecard_is_not_measured(tmp_path, capsys, card):
+    path = tmp_path / "scorecard.json"
+    path.write_text(json.dumps(card), encoding="utf-8")
+    assert "security" not in _security(tmp_path, "--scorecard", str(path))
+    assert "scorecard not measured" in capsys.readouterr().err
+
+
+def test_a_missing_scorecard_file_is_not_measured(tmp_path):
+    assert "security" not in _security(tmp_path, "--scorecard", str(tmp_path / "absent.json"))
+
+
+def test_a_scorecard_file_that_is_not_json_is_not_measured(tmp_path, capsys):
+    path = tmp_path / "scorecard.json"
+    path.write_text("{", encoding="utf-8")
+    assert "security" not in _security(tmp_path, "--scorecard", str(path))
+    assert "scorecard not measured" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("count", ["-1", "x", "1.5"])
+def test_a_bad_secrets_count_is_refused(tmp_path, count):
+    base = ["--repo", "a/b", "--ref", "refs/tags/v1", "--commit", SHA, "--out", str(tmp_path / "m.json")]
+    with pytest.raises(SystemExit) as exc:
+        rm.main([*base, "--secrets-found", count])
+    assert exc.value.code == 2
+    assert not (tmp_path / "m.json").exists()
