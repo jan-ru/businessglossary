@@ -7,10 +7,11 @@ from pathlib import Path
 import pytest
 from reportlab.platypus import PageBreak, Paragraph
 
-from businessglossary.pdf import build
+from businessglossary.pdf import build, pages
 from businessglossary.pdf import styles as st
 from businessglossary.pdf.document import Anchor, write_pdf
-from businessglossary.pdf.history import HistoryError
+from businessglossary.pdf.history import HistoryError, tags
+from tests.conftest import _concept, _scheme, write_tag
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -62,3 +63,25 @@ def test_the_real_glossary_builds(tmp_path: Path):
     if not found:
         pytest.skip("this checkout has no release tags (CI checks out without them)")
     assert build(found[-1], tmp_path / "real.pdf", ROOT).read_bytes().startswith(b"%PDF")
+
+
+def test_a_previous_tag_with_markup_characters_builds(glossary_repo: Path, tmp_path: Path):
+    schemes = {"a": _scheme("a", _concept("x"))}
+    write_tag(glossary_repo, "v0.2.1<b&x", "2026-03-01T12:00:00+00:00", schemes)
+    write_tag(glossary_repo, "v0.3.0", "2026-03-10T12:00:00+00:00", {"a": _scheme("a", _concept("x"), _concept("y"))})
+    assert tags(glossary_repo)[-2:] == ["v0.2.1<b&x", "v0.3.0"]
+    assert build("v0.3.0", tmp_path / "g.pdf", glossary_repo).read_bytes().startswith(b"%PDF")
+
+
+def test_the_contents_show_the_anchor_pages(glossary_repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    seen = []
+    real = pages.cover
+
+    def spy(rel, contents):
+        seen.append([page for _, _, page in contents])
+        return real(rel, contents)
+
+    monkeypatch.setattr(pages, "cover", spy)
+    build("v0.2.0", tmp_path / "g.pdf", glossary_repo)
+    assert seen[0] == ["", "", "", "", ""]
+    assert seen[1] == ["2", "3", "4", "5", "6"]

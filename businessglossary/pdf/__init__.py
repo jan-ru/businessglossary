@@ -33,7 +33,7 @@ def build(release: str, out: Path, repo: Path = Path(".")) -> Path:
     previous = releases[-2] if len(releases) > 1 else None
     change = diff(previous.schemes, rel.schemes) if previous else None
     labels = pages.labels_of(rel.schemes)
-    since = f"Added, removed and changed terms since {previous.tag}" if previous else "The first release"
+    since = f"Added, removed and changed terms since {inline(previous.tag)}" if previous else "The first release"
     sections: list[tuple[str, str, str, Callable[[], list[Flowable]]]] = [
         (
             "glance",
