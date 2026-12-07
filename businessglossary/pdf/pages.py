@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 from xml.sax.saxutils import escape
 
 from reportlab.lib.units import mm
-from reportlab.platypus import Flowable, Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import Flowable, KeepTogether, Paragraph, Spacer, Table, TableStyle
 
 from businessglossary.model import PIVOT_LANGUAGE, Concept, Scheme
 from businessglossary.pdf import styles as st
@@ -55,9 +55,20 @@ def _heading(title: str, subtitle: str) -> list[Flowable]:
     return [Paragraph(title, st.title), Paragraph(subtitle, st.sub), Spacer(1, 8)]
 
 
-def _card(content: list[Flowable]) -> Table:
-    """One tinted card the width of the page; it never splits across pages."""
-    return Table([[content]], colWidths=[st.WIDTH], style=CARD)
+def _card(content: list[Flowable]) -> Flowable:
+    """One tinted card the width of the page, a row per flowable.
+
+    A card that fits on a page moves whole to the next page (KeepTogether); one taller than a page
+    splits between rows, and inside a row, instead of aborting the build.
+    """
+    style = TableStyle(
+        [
+            *CARD.getCommands(),
+            ("TOPPADDING", (0, 1), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -2), 2),
+        ]
+    )
+    return KeepTogether(Table([[f] for f in content], colWidths=[st.WIDTH], style=style, splitInRow=1))
 
 
 def _list_card(head: str, items: Sequence[str]) -> Table:
@@ -86,7 +97,10 @@ def _kpi_row(tiles: Sequence[tuple[str, str]]) -> Table:
 
 
 def cover(rel: Release, contents: Sequence[tuple[str, str, str]]) -> list[Flowable]:
-    """The cover: title, subtitle, the release line and the contents with page numbers."""
+    """The cover: title, subtitle, the release line and the contents with page numbers.
+
+    contents: (title, description, page) as reportlab markup, already escaped by the caller.
+    """
     toc = Table(
         [
             [[Paragraph(f"<b>{t}</b>", st.toc_txt), Paragraph(d, st.toc_desc)], Paragraph(n, st.toc_num)]
@@ -207,7 +221,7 @@ def history_table(rows: Sequence[HistoryRow]) -> list[Flowable]:
     return [*_heading("Release history", "Every release, newest first, compared with the one before it."), table]
 
 
-def _term_card(c: Concept, labels: Mapping[str, str]) -> Table:
+def _term_card(c: Concept, labels: Mapping[str, str]) -> Flowable:
     head = f"<b>{inline(c.pref_label[PIVOT_LANGUAGE])}</b>"
     if "nl" in c.pref_label:
         head += f' <font color="#555555">· {inline(c.pref_label["nl"])}</font>'

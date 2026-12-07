@@ -1,20 +1,24 @@
 """Each section function returns flowables for a small glossary; markup characters render."""
 
+import io
 from pathlib import Path
 
-from reportlab.platypus import Flowable, PageBreak, Paragraph
+from reportlab.lib.pagesizes import A4
+from reportlab.platypus import Flowable, PageBreak, Paragraph, SimpleDocTemplate
 
 from businessglossary.pdf import pages
 from businessglossary.pdf.history import diff, history, history_rows, release
 
 
-def _text(flowables: list[Flowable]) -> str:
-    """The markup of every Paragraph, nested tables included."""
+def _paras(flowables: list[Flowable]) -> list[str]:
+    """The markup of every Paragraph, nested tables and KeepTogether included."""
     out: list[str] = []
 
     def walk(f: object) -> None:
         if isinstance(f, Paragraph):
             out.append(f.text)
+        for item in getattr(f, "_content", []):
+            walk(item)
         for row in getattr(f, "_cellvalues", []):
             for cell in row:
                 for item in cell if isinstance(cell, list) else [cell]:
@@ -22,7 +26,11 @@ def _text(flowables: list[Flowable]) -> str:
 
     for f in flowables:
         walk(f)
-    return "\n".join(out)
+    return out
+
+
+def _text(flowables: list[Flowable]) -> str:
+    return "\n".join(_paras(flowables))
 
 
 def _ok(flowables: list[Flowable]) -> None:
@@ -48,9 +56,11 @@ def test_glance_counts(glossary_repo: Path):
 
 def test_changes_lists_added_removed_changed(glossary_repo: Path):
     old, new = release(glossary_repo, "v0.1.0"), release(glossary_repo, "v0.2.0")
-    text = _text(pages.changes(new, old, diff(old.schemes, new.schemes)))
-    assert "What changed in v0.2.0" in text
-    assert "Z" in text and "y" in text and "broader, scheme" in text
+    paras = _paras(pages.changes(new, old, diff(old.schemes, new.schemes)))
+    assert "What changed in v0.2.0" in paras
+    assert 'Z <font color="#555555">(Scheme A)</font>' in paras
+    assert "y" in paras  # the removed card's bullet
+    assert any("broader, scheme" in p for p in paras)
 
 
 def test_changes_first_release(glossary_repo: Path):
@@ -87,3 +97,20 @@ def test_scheme_without_groups_has_no_group_headings(glossary_repo: Path):
     rel = release(glossary_repo, "v0.2.0")
     text = _text(pages.scheme_section(rel.schemes[0], pages.labels_of(rel.schemes)))
     assert "Other" not in text
+
+
+def _build(flowables: list[Flowable]) -> None:
+    SimpleDocTemplate(io.BytesIO(), pagesize=A4).build(list(flowables))
+
+
+def test_scheme_section_builds(glossary_repo: Path):
+    rel = release(glossary_repo, "v0.2.0")
+    _build(pages.scheme_section(rel.schemes[0], pages.labels_of(rel.schemes)))
+
+
+def test_term_taller_than_a_page_splits_instead_of_crashing(glossary_repo: Path):
+    rel = release(glossary_repo, "v0.2.0")
+    scheme = rel.schemes[0]
+    long = scheme.concepts[0].model_copy(update={"definition": "word " * 3000})
+    scheme = scheme.model_copy(update={"concepts": (long, *scheme.concepts[1:])})
+    _build(pages.scheme_section(scheme, pages.labels_of(rel.schemes)))
