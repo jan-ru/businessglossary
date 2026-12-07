@@ -55,7 +55,7 @@ jobs:
       security-events: read
     steps:
       - id: scorecard
-        uses: jan-ru/.github/actions/scorecard@92741107e3cb1b695aad4881c4878fd886a61aa9 # 2026.12.07
+        uses: jan-ru/.github/actions/scorecard@41584c334569a7e2c48df83759dee2fa9ae60a12 # 2026.12.08
         with:
           token: ${{ github.token }}
       - if: steps.scorecard.outputs.file != ''
@@ -95,7 +95,7 @@ jobs:
       # A failed scan leaves the count out; it never stops the metrics.
       - id: secrets
         continue-on-error: true
-        uses: jan-ru/.github/actions/gitleaks@92741107e3cb1b695aad4881c4878fd886a61aa9 # 2026.12.07
+        uses: jan-ru/.github/actions/gitleaks@41584c334569a7e2c48df83759dee2fa9ae60a12 # 2026.12.08
         with:
           scan: tree
           path: release
