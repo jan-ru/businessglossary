@@ -61,7 +61,7 @@ def test_the_real_glossary_builds(tmp_path: Path):
         ["git", "tag", "--list", "v*", "--sort=v:refname"], cwd=ROOT, capture_output=True, text=True, check=False
     ).stdout.split()
     if not found:
-        pytest.skip("this checkout has no release tags (CI checks out without them)")
+        pytest.skip("this checkout has no release tags; fetch them with git fetch --tags")
     assert build(found[-1], tmp_path / "real.pdf", ROOT).read_bytes().startswith(b"%PDF")
 
 
