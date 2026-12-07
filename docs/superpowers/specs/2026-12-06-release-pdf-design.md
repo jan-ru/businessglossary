@@ -67,7 +67,8 @@ never imports reportlab; only `businessglossary.pdf` and the `pdf` command do.
 4. **Release history**: a table with one row per tag (tag, date, terms, +added, −removed,
    ~changed), newest first.
 5. **One section per scheme**: it starts on a new page, headed by the scheme title and description. Then every
-   term under its `group` heading, in YAML order (terms without a group under "Other"). Each term
+   term under its `group` heading, in YAML order (terms without a group under "Other"; a scheme
+   in which no term has a group gets no group headings (amended 2026-12-07)). Each term
    shows:
    - its English label, with the Dutch label beside it;
    - alt labels;
@@ -75,7 +76,8 @@ never imports reportlab; only `businessglossary.pdf` and the `pdf` command do.
    - broader and related, as labels;
    - status.
 
-   A term's card is never split across pages.
+   A term's card is never split across pages unless it is taller than a page, in which case it
+   splits rather than failing the build (amended 2026-12-07).
 
 ## Command
 
@@ -94,7 +96,11 @@ python -m businessglossary pdf --release v0.1.3 [--out businessglossary-v0.1.3.p
 - **Triggers:** `release: published`, and `workflow_dispatch` with a `tag` input for a release
   that already exists.
 - **Steps:**
-  1. Check out the tag with `fetch-depth: 0` and `fetch-tags: true`.
+  1. Check out the default branch with `fetch-depth: 0` and `fetch-tags: true` (amended
+     2026-12-07: not the tag, because an older tag's tree has no `pdf` command; the tag's data
+     is read through git. Known limit: every earlier tag is validated against the current model,
+     so a model change that old tags do not satisfy breaks the PDF. The CI job that fetches
+     tags and builds the newest tag's PDF catches this).
   2. `uv sync --extra pdf`.
   3. Build the PDF.
   4. `gh release upload <tag> businessglossary-<tag>.pdf --clobber`.

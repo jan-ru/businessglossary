@@ -44,7 +44,7 @@ class HistoryRow:
 
 def _git(repo: Path, *args: str) -> str:
     try:
-        done = subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True)
+        done = subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True, text=True, encoding="utf-8")
     except (subprocess.CalledProcessError, FileNotFoundError, NotADirectoryError) as e:
         raise HistoryError(f"git {' '.join(args)} failed in {repo}") from e
     return done.stdout
@@ -66,9 +66,10 @@ def release(repo: Path, tag: str) -> Release:
     commit = f"{tag}^{{commit}}"
     date = _git(repo, "log", "-1", "--format=%cs", commit).strip()
     short = _git(repo, "rev-parse", "--short=8", commit).strip()
-    paths = [
-        p for p in _git(repo, "ls-tree", "--name-only", commit, f"{GLOSSARY_PATH}/").split() if p.endswith(".yaml")
-    ]
+    listing = _git(repo, "ls-tree", "-z", "--name-only", commit, f"{GLOSSARY_PATH}/")
+    paths = [p for p in listing.split("\0") if p.endswith(".yaml")]
+    if not paths:
+        raise HistoryError(f"{tag}: no {GLOSSARY_PATH}/*.yaml")
     schemes = []
     for path in sorted(paths):
         try:

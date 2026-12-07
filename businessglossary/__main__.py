@@ -49,7 +49,7 @@ def _pdf(args: argparse.Namespace) -> int:
     out = args.out or Path(f"businessglossary-{args.release}.pdf")
     try:
         print(build(args.release, out, args.repo))
-    except HistoryError as e:
+    except (HistoryError, OSError, RuntimeError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
     return 0

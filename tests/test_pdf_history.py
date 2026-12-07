@@ -56,3 +56,15 @@ def test_a_tag_whose_glossary_does_not_load(glossary_repo: Path):
     write_tag(glossary_repo, "v0.3.0", "2026-03-01T12:00:00+00:00", {"bad": {"id": "Not Valid", "title": {}}})
     with pytest.raises(HistoryError, match=r"v0\.3\.0: businessglossary/glossary/bad\.yaml"):
         release(glossary_repo, "v0.3.0")
+
+
+def test_an_empty_release_is_refused(glossary_repo: Path):
+    write_tag(glossary_repo, "v0.3.0", "2026-03-01T12:00:00+00:00", {})
+    with pytest.raises(HistoryError, match=r"v0\.3\.0: no businessglossary/glossary/\*\.yaml"):
+        release(glossary_repo, "v0.3.0")
+
+
+def test_a_scheme_file_with_a_space_and_a_non_ascii_name_loads(glossary_repo: Path):
+    scheme = {"id": "e", "title": {"en": "E"}, "description": "About e.", "concepts": []}
+    write_tag(glossary_repo, "v0.3.0", "2026-03-01T12:00:00+00:00", {"é a": scheme})
+    assert [s.id for s in release(glossary_repo, "v0.3.0").schemes] == ["e"]

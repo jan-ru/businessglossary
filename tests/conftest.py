@@ -39,7 +39,7 @@ def _git(repo: Path, *args: str, date: str = "2026-01-01T12:00:00+00:00") -> str
         "tag.gpgsign=false",
         *args,
     ]
-    return subprocess.run(cmd, cwd=repo, env=env, check=True, capture_output=True, text=True).stdout
+    return subprocess.run(cmd, cwd=repo, env=env, check=True, capture_output=True, text=True, encoding="utf-8").stdout
 
 
 def write_tag(repo: Path, tag: str, date: str, schemes: dict[str, dict]) -> None:

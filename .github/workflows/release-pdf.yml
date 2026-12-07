@@ -13,11 +13,11 @@ permissions: {}
 jobs:
   pdf:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
-      GH_TOKEN: ${{ github.token }}
     steps:
       # Check out the default branch, not the tag: the PDF code is always the newest,
       # and the tag's glossary is read from git history, so no content changes.
@@ -26,7 +26,10 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
           fetch-tags: true
+          persist-credentials: false
       - uses: astral-sh/setup-uv@v10.4.0
       - run: uv sync --locked --extra pdf
       - run: uv run python -m businessglossary pdf --release "$TAG" --out "businessglossary-$TAG.pdf"
       - run: gh release upload "$TAG" "businessglossary-$TAG.pdf" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

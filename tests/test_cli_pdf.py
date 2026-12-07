@@ -36,3 +36,10 @@ def test_pdf_command_without_reportlab(monkeypatch, capsys):
 def test_pdf_command_requires_release():
     with pytest.raises(SystemExit):
         main(["pdf"])
+
+
+def test_pdf_command_reports_an_unwritable_output(glossary_repo: Path, tmp_path: Path, capsys):
+    out = tmp_path / "a-directory"
+    out.mkdir()
+    assert main(["pdf", "--release", "v0.2.0", "--repo", str(glossary_repo), "--out", str(out)]) == 1
+    assert capsys.readouterr().err.startswith("error:")
