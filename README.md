@@ -45,14 +45,21 @@ bg.concept("eigen-vermogen").definition
 bg.label("eigen-vermogen", "nl")  # "Eigen vermogen"; falls back to English
 ```
 
-## Release PDF
+## Release assets
 
-Every GitHub release carries `businessglossary-<tag>.pdf`: an overview of the glossary at that
-tag, what changed since the previous tag, the release history, and every term. The
-`Release PDF` workflow builds and attaches it when a release is published; run it by hand
-(with the `tag` input) for an existing release.
+Every GitHub release carries two files, which the `Release assets` workflow
+(`.github/workflows/release-assets.yml`) builds and attaches when a release is published. Run it
+by hand, with the `tag` input, for an existing release.
 
-To build one locally, from a checkout with its tags:
+- `businessglossary-<tag>.pdf`: an overview of the glossary at that tag, what changed since the
+  previous tag, the release history, and every term.
+- `metrics.json`: the code at the tag, measured. It holds line coverage, the test counts, lint
+  and type errors, and whether each of CI's checks passed. It is written in
+  [jan-ru/control-tower](https://github.com/jan-ru/control-tower)'s metrics format v1, and
+  control-tower collects it into its cross-repository report. `scripts/release_metrics.py`
+  writes it.
+
+To build the PDF locally, from a checkout with its tags:
 
     uv sync --extra pdf
     uv run python -m businessglossary pdf --release v0.1.2
