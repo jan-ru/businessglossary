@@ -1,0 +1,32 @@
+name: Release PDF
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release tag to build the PDF for, e.g. v0.1.2"
+        required: true
+
+permissions: {}
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # Check out the default branch, not the tag: the PDF code is always the newest,
+      # and the tag's glossary is read from git history, so no content changes.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: astral-sh/setup-uv@v10.4.0
+      - run: uv sync --locked --extra pdf
+      - run: uv run python -m businessglossary pdf --release "$TAG" --out "businessglossary-$TAG.pdf"
+      - run: gh release upload "$TAG" "businessglossary-$TAG.pdf" --clobber

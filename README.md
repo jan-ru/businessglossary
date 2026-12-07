@@ -45,6 +45,18 @@ bg.concept("eigen-vermogen").definition
 bg.label("eigen-vermogen", "nl")  # "Eigen vermogen"; falls back to English
 ```
 
+## Release PDF
+
+Every GitHub release carries `businessglossary-<tag>.pdf`: an overview of the glossary at that
+tag, what changed since the previous tag, the release history, and every term. The
+`Release PDF` workflow builds and attaches it when a release is published; run it by hand
+(with the `tag` input) for an existing release.
+
+To build one locally, from a checkout with its tags:
+
+    uv sync --extra pdf
+    uv run python -m businessglossary pdf --release v0.1.2
+
 ## Term shape
 
 ```yaml
