@@ -28,6 +28,27 @@ jobs:
       - run: uv run ty check
       - run: uv run pytest
 
+  # Every tracked file owned by a feature in features.toml, and every spec statement citing a test that exists
+  # (jan-ru/control-tower ADR-0016). The check is control-tower's standard-library script, pinned by commit, so
+  # every repository runs one implementation; it needs Python 3.13 or later.
+  features:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: jan-ru/control-tower
+          ref: 4b911ea2660c5ad4e69bad73dfc4c8e0343d2fa2
+          path: .control-tower
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.14"
+      - run: uv run --no-project python .control-tower/scripts/features.py --root .
+
   # No secrets in a pull request's own commits (jan-ru/control-tower ADR-0011), with the shared action
   # (jan-ru/.github ADR-0002) and .gitleaks.toml. Pull requests only: a push to master carries commits
   # that were checked here.
