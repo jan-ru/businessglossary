@@ -1,0 +1,112 @@
+# Exports: the glossary as plain JSON, SKOS JSON-LD and Markdown, and the command line that writes them
+
+- **Date:** 2026-12-09
+- **Status:** implemented. finance-tools renders its glossary pages with the Markdown export (finance-tools ADR-128);
+  the JSON export's docstring names finance-tools and my-svelte-app as its readers. The `validate` and `export`
+  commands have no tests. Describes the code at `e87b6e6`
+- **Decision records:** none in this repository; the README's "Use" section documents the commands
+- **Code:** [`export.py`](../../businessglossary/export.py), [`markdown.py`](../../businessglossary/markdown.py),
+  [`__main__.py`](../../businessglossary/__main__.py)
+- **Related:** [glossary](glossary.md) (the model and `validate`), [release PDF](release-pdf.md) (the `pdf` command
+  in the same command line), [workspace](workspace.md)
+
+## Goal
+
+Give each kind of reader the glossary in the form it wants: apps a JSON document they need no graph logic for,
+semantic tooling SKOS, and documentation sites a Markdown page per scheme that they can regenerate in CI and compare.
+
+## Decisions
+
+- **The JSON export does the graph work.** It adds `narrower` (the inverse of `broader`) and makes `related`
+  symmetric, so a reader needs neither.
+- **JSON-LD is the same data as SKOS nodes**, with IRIs under `https://jan-ru.github.io/businessglossary/`
+  (`term/<id>`, `scheme/<id>`, and `vocab#` for the `bg:` terms SKOS lacks).
+- **Markdown is one scheme per file and deterministic**: file order, no timestamp, so a consumer can regenerate it in
+  CI and fail on any difference. The other schemes are passed in only to resolve links.
+- **The command line validates first.** `validate` and `export` load the glossary, run `validate()`, and stop with
+  exit code 1 and the problems on stderr if there are any; nothing is exported from an invalid glossary.
+
+## Plain JSON (`to_json`)
+
+`{"schemes": [...], "concepts": [...]}`. Each scheme carries `id`, `title`, `description` and `imported_from` (not its
+languages). Each concept is the model's dump with `scheme` (its scheme id), `iri`, `narrower` (ids, in YAML order of
+the children) and `related` (sorted, symmetric) added. Called directly on a glossary that has not been validated, a
+`broader` or `related` id that names no concept raises `KeyError`.
+
+## SKOS JSON-LD (`to_jsonld`)
+
+An `@context` with the `skos`, `dcterms` and `bg` prefixes and one `@graph`. Per scheme, a `skos:ConceptScheme` node
+with `dcterms:title` (no description); then its concepts as `skos:Concept` nodes:
+
+- `skos:inScheme`, `skos:prefLabel` and `skos:altLabel` (language-tagged), `skos:definition` tagged with the
+  scheme's `definition_language`, `bg:status`;
+- `skos:broader` as written and `skos:related` made symmetric; no `skos:narrower`;
+- one `skos:<type>Match` per match, pointing at its `url`;
+- `dcterms:source`: the concept's `sources`, plus a verbatim match's `url` if it is not already among them;
+  `bg:definitionLicense`: the verbatim match's license.
+
+`group`, `properties` and `owner` are not exported to JSON-LD.
+
+## Markdown (`to_markdown`)
+
+`to_markdown(schemes, scheme_id, *, title=True)` raises `KeyError("no scheme 'x'; have ...")` for an unknown scheme.
+The page is:
+
+- an HTML comment naming the generator, its version and the scheme, and saying not to edit the file;
+- with `title`, the scheme's `#` title and its description;
+- the terms in YAML order, under `##` group headings in order of first appearance (a term without a group goes under
+  "Other", placed where the first such term is), or as `##` headings when no term has a group, else `###`.
+
+Labels and titles are in the scheme's `default_language`, falling back to English and then to any label. Each term has
+an `<a id>` anchor equal to its id, its other-language labels in italics, the definition as written, a credit line
+for a verbatim match, then a bullet list: Also (alt labels), Broader, Narrower, Related (symmetric), each property,
+Matches, Sources and Status (with the owner). A link to a term in the same scheme is an anchor link; a link into
+another scheme is plain text naming that scheme.
+
+## The command line (`python -m businessglossary`)
+
+- `--dir DIR`: the folder of scheme YAML files; default the packaged glossary.
+- `validate`: prints `ok: N concepts in M schemes`, exit 0; or the problems on stderr, exit 1.
+- `export [--format json|jsonld|markdown] [--scheme ID] [--no-title] [--out FILE]`: JSON is the default. `--scheme`
+  is required with `markdown` and refused without it; `--no-title` is refused without `markdown`; an unknown scheme
+  is an argument error (exit 2). JSON is indented, UTF-8 and not ASCII-escaped. `--out` creates missing folders;
+  without it the text goes to stdout.
+- `pdf`: see [release PDF](release-pdf.md).
+
+## Behaviour
+
+`uv run pytest`. Each statement ends in the tests that prove it, written `path::test` from the repository root.
+
+- The JSON export adds `narrower` and makes `related` symmetric: `tests/test_glossary.py::test_json_export_adds_inverse_links`
+- The JSON-LD export has a `skos:ConceptScheme` node and `skos:Concept` nodes with language-tagged preferred labels: `tests/test_glossary.py::test_jsonld_is_skos`
+- Matches become `skos:<type>Match` links; a verbatim match adds its URL to `dcterms:source` and its license as
+  `bg:definitionLicense`; the JSON export keeps the match as written: `tests/test_glossary.py::test_matches_in_jsonld_and_markdown`
+- Markdown renders one scheme: the generator comment, the title, group headings with "Other" for ungrouped terms,
+  anchors, labels in the scheme's language, anchor links within the scheme, plain-text links naming another scheme,
+  the inverse `narrower`, properties, and no terms of other schemes; two renders are equal: `tests/test_glossary.py::test_markdown_renders_one_scheme`
+- Markdown of a verbatim term credits its source and license, and lists every match: `tests/test_glossary.py::test_matches_in_jsonld_and_markdown`
+- Markdown without a title leaves out the heading and description but keeps the generator comment; a scheme with no
+  groups has its terms as `##` headings: `tests/test_glossary.py::test_markdown_without_title_and_ungrouped_terms`
+- Markdown of an unknown scheme raises `KeyError`: `tests/test_glossary.py::test_markdown_unknown_scheme`
+- Every packaged scheme renders, with its title in its default language: `tests/test_glossary.py::test_markdown_renders_every_real_scheme`
+- "Other" is placed where the first ungrouped term is, not last: `untested`
+- `validate` and `export` refuse an invalid glossary with exit code 1 and the problems on stderr: `untested`
+- `export` refuses `--scheme` without `--format markdown`, `markdown` without `--scheme`, and `--no-title` without
+  `markdown`: `untested`
+- `export --out` writes the file, creating its folder: `untested`
+
+## Known gaps (as found on 2026-12-09)
+
+- **The `validate` and `export` commands have no tests**; only `pdf` does ([release PDF](release-pdf.md)). The
+  argument checks above were confirmed by running the command, not by a test.
+- **Markdown is deterministic for one installed version only**: the generator comment carries `__version__`, so every
+  release changes every generated page, even when no term changed.
+- **The exporters trust their input.** `to_json`, `to_jsonld` and `to_markdown` do not validate; given a dangling
+  link they raise `KeyError` (reproduced for `to_json`). The command line is safe because it validates first.
+- **The JSON-LD export leaves out** `skos:narrower`, scheme descriptions, `group`, `properties` and `owner`.
+
+## Out of scope
+
+- Turtle or other RDF serialisations; the module docstring suggests loading the JSON-LD with rdflib for that.
+- Publishing the exports anywhere; consumers run the command themselves.
+- The release PDF ([release PDF](release-pdf.md)).

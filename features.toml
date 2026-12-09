@@ -9,6 +9,7 @@ ignore = ["**/*.md", "docs/**", "LICENSE", ".gitignore"]
 [[feature]]
 id = "glossary"
 name = "The glossary: terms, model, validation and lookup"
+spec = "docs/specs/glossary.md"
 code = [
   "businessglossary/__init__.py",
   "businessglossary/glossary/**",
@@ -23,6 +24,7 @@ code = [
 [[feature]]
 id = "exports"
 name = "JSON, JSON-LD and Markdown exports and the command line"
+spec = "docs/specs/exports.md"
 code = [
   "businessglossary/__main__.py",
   "businessglossary/export.py",
@@ -33,6 +35,7 @@ code = [
 [[feature]]
 id = "release-pdf"
 name = "Release PDF"
+spec = "docs/specs/release-pdf.md"
 code = [
   "businessglossary/pdf/**",
   "tests/test_cli_pdf.py",
@@ -42,6 +45,7 @@ code = [
 [[feature]]
 id = "release-metrics"
 name = "Release metrics"
+spec = "docs/specs/release-metrics.md"
 code = [
   "scripts/release_metrics.py",
   "tests/test_release_metrics.py",
@@ -51,11 +55,13 @@ code = [
 [[feature]]
 id = "finance-tools-import"
 name = "Import of finance-tools' term tables"
+spec = "docs/specs/finance-tools-import.md"
 code = ["scripts/import_finance_tools.py"]
 
 [[feature]]
 id = "workspace"
 name = "Project configuration, CI and release workflows"
+spec = "docs/specs/workspace.md"
 code = [
   "features.toml",
   "pyproject.toml",
