@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
 
 # Read-only by default: neither job writes anything (Scorecard's Token-Permissions check).
@@ -50,7 +50,7 @@ jobs:
       - run: uv run --no-project python .control-tower/scripts/features.py --root .
 
   # No secrets in a pull request's own commits (jan-ru/control-tower ADR-0011), with the shared action
-  # (jan-ru/.github ADR-0002) and .gitleaks.toml. Pull requests only: a push to master carries commits
+  # (jan-ru/.github ADR-0002) and .gitleaks.toml. Pull requests only: a push to main carries commits
   # that were checked here.
   secrets:
     if: github.event_name == 'pull_request'
