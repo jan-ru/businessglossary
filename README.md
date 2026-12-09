@@ -18,7 +18,7 @@ exported as JSON (for apps), JSON-LD (for semantic tooling) and Markdown (for do
 ## Use
 
 ```bash
-uv sync                                   # Python 3.13+, installs deps into .venv
+uv sync                                   # Python 3.14+, installs deps into .venv
 uv run python -m businessglossary validate
 uv run python -m businessglossary export --format json --out dist/glossary.json
 uv run python -m businessglossary export --format jsonld --out dist/glossary.jsonld
