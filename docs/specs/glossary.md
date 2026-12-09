@@ -1,0 +1,120 @@
+# Glossary: the terms as SKOS-shaped YAML, a frozen model, consistency checks and lookup
+
+- **Date:** 2026-12-09
+- **Status:** implemented and in use; finance-tools reads its glossary pages from a pinned release of this package
+  (finance-tools ADR-128, as the README says). The packaged glossary holds 113 terms in 4 schemes, every one of them
+  `draft`, with no owner and no external-vocabulary match. Describes the code at `e87b6e6`
+- **Decision records:** none in this repository. `validate.py` cites finance-tools ADR-127 section 4 and ADR-129
+  section 3 for the shared-label rule; the README's "Term shape" and "Seeded content" sections record the rest
+- **Code:** [`model.py`](../../businessglossary/model.py), [`validate.py`](../../businessglossary/validate.py),
+  [`lookup.py`](../../businessglossary/lookup.py), [`__init__.py`](../../businessglossary/__init__.py), the data in
+  [`glossary/`](../../businessglossary/glossary/)
+- **Related:** [exports](exports.md) (JSON, JSON-LD, Markdown and the command line), [release PDF](release-pdf.md),
+  [finance-tools import](finance-tools-import.md) (where the terms came from), [workspace](workspace.md)
+
+## Goal
+
+One business glossary, kept as YAML in git and shipped inside the Python package, that other projects look terms up
+in instead of keeping their own copy, and that is checked for consistency before anything is exported from it.
+
+## Decisions
+
+- **SKOS-shaped.** A scheme (`skos:ConceptScheme`) groups concepts (`skos:Concept`). Labels are per language;
+  `broader` and `related` hold concept ids; `properties` carries domain attributes SKOS has no slot for (an
+  aggregate's states, its events).
+- **English is the pivot language** (`PIVOT_LANGUAGE = "en"`): every concept needs an `en` preferred label, and the
+  lookup falls back to it.
+- **The YAML is the source of truth and ships in the package** (`businessglossary/glossary/*.yaml`), so a project
+  that pins a release tag gets the terms of that release.
+- **Two layers of checking.** The pydantic model refuses what a schema can express (shape, id pattern, unknown keys);
+  `validate()` finds what it cannot (links, cycles, shared labels) and returns every problem as a list, never raising.
+- **A label two concepts share is allowed only when each lists the other in `related`**, so that reusing another
+  context's word is acknowledged in both entries.
+
+## The model (`model.py`)
+
+All three classes are frozen and refuse unknown keys (`extra="forbid"`).
+
+- **`Scheme`**: `id` (lowercase slug, `^[a-z0-9]+(-[a-z0-9]+)*$`), `title` per language, `description`,
+  `default_language` and `definition_language` (two lowercase letters, default `en`), `imported_from`, `concepts`.
+- **`Concept`**: `id` (same slug pattern), `pref_label` per language, a non-empty `definition` (Markdown),
+  `alt_labels`, `broader`, `related`, `group` (the heading it was listed under), `sources`, `matches`, `properties`,
+  `status` (`draft`, `approved` or `deprecated`; default `draft`) and `owner`.
+- **`Match`**: a mapping to a term in an external vocabulary such as FINOS CDM. `type` is the SKOS mapping property
+  (`exact`, `close`, `broad`, `narrow`, `related`); `url` must start with `http://` or `https://`; `id`, `version`,
+  `license` (SPDX) are optional; `verbatim` says the definition is copied word for word from this term.
+
+`load_glossary(directory)` reads every `*.yaml` in the directory, sorted by file name, through `yaml.safe_load` and
+`Scheme.model_validate`. A directory with no YAML files gives no schemes, which is valid.
+
+## Validation (`validate.py`)
+
+`validate(schemes)` returns, in this order:
+
+1. ids used by more than one concept, across all schemes (`duplicate id: x (2 times)`);
+2. per concept: a language tag that is not two lowercase letters (in `pref_label` or `alt_labels`; the model checks
+   only the scheme's language fields), no `en` preferred label, a preferred label that is blank, and an `approved`
+   concept without an `owner`;
+3. per concept: a `broader` or `related` id that points at the concept itself or at no concept in any scheme;
+4. per concept: more than one `verbatim` match, and a verbatim match without a `version` or a `license`;
+5. every pair of concepts that share a label (preferred or alternative, in the same language, compared after case
+   folding and collapsing whitespace) without each listing the other in `related`; the same word in two languages
+   is not shared;
+6. every concept from which `broader` leads back to itself (one line per concept on the cycle).
+
+Scheme ids are not checked for uniqueness, and `group`, `sources` and `properties` are not checked at all.
+
+## Lookup (`lookup.py`, re-exported by `businessglossary`)
+
+- `load()` reads the packaged glossary once per process (`functools.cache`). It does **not** run `validate()`.
+- `concept(id)` returns the concept from any scheme, or raises `KeyError("no concept 'x' in the glossary")`.
+- `label(id, lang="en")` is the preferred label in `lang`, or the English one when the concept has none in `lang`.
+- `__version__` is read from the installed package's metadata, so `pyproject.toml` is its single source.
+
+## The packaged glossary
+
+| File | Scheme | Terms | Default language |
+|---|---|---|---|
+| `accounting-planning.yaml` | Accounting and Planning (Dutch GAAP and RGS) | 53 | `nl` |
+| `governance.yaml` | Governance (the a-bos event model) | 11 | `en` |
+| `investment.yaml` | Investment | 3 | `en` |
+| `repository.yaml` | finance-tools repository vocabulary | 46 | `en` |
+
+All three schemes but `investment` carry `imported_from`; `investment` was split out of `governance` on 2026-12-06.
+
+## Behaviour
+
+`uv run pytest`. Each statement ends in the tests that prove it, written `path::test` from the repository root.
+
+- The packaged glossary loads as the four schemes and passes every check: `tests/test_glossary.py::test_real_glossary_is_valid`
+- An id used twice is reported: `tests/test_glossary.py::test_duplicate_id`
+- A label two concepts share, compared without case, is reported unless each lists the other in `related`; one
+  direction is not enough: `tests/test_glossary.py::test_shared_label_needs_both_related_links`
+- The same word as labels in two different languages is not a shared label: `tests/test_glossary.py::test_same_word_in_two_languages_is_not_shared`
+- A shared label is also found when the labels differ only in spacing: `untested`
+- A `broader` or `related` id that names no concept, or the concept itself, is reported: `tests/test_glossary.py::test_dangling_and_self_links`
+- A `broader` cycle is reported: `tests/test_glossary.py::test_broader_cycle`
+- A concept without an `en` preferred label is reported: `tests/test_glossary.py::test_pivot_label_required`
+- An `approved` concept without an owner is reported: `tests/test_glossary.py::test_approved_needs_owner`
+- A verbatim match needs a version and a license, and a concept may have only one: `tests/test_glossary.py::test_verbatim_match_needs_version_and_license_and_is_unique`
+- A match whose `url` is not http or https is refused by the model: `tests/test_glossary.py::test_match_url_must_be_http`
+- A bad language tag or a blank preferred label is reported: `untested`
+- `label` gives the label in the asked language and falls back to English; `concept` raises `KeyError` for an
+  unknown id: `tests/test_glossary.py::test_lookup`
+- `import businessglossary` and `load()` do not import reportlab: `tests/test_pdf_markup.py::test_core_import_does_not_load_reportlab`
+- Two schemes with the same id are not reported: `untested`
+
+## Known gaps (as found on 2026-12-09)
+
+- **Scheme ids are not checked for uniqueness.** Reproduced with a throwaway call: two schemes both with id `s`
+  validate with no problems. The exports would then emit two schemes with one IRI.
+- **Nothing in the packaged glossary uses the workflow fields.** Every term is `draft` with no owner, and no term has
+  a `matches` entry, so the owner and verbatim rules and the match exports are exercised only by tests.
+- **`load()` does not validate.** A consumer reading the packaged glossary relies on CI having run `validate`; the
+  `glossary` tests do that for the shipped files.
+
+## Out of scope
+
+- Editing terms through anything but the YAML files.
+- Translating definitions; a scheme's definitions are in its one `definition_language`.
+- The exports and the command line ([exports](exports.md)).
