@@ -117,12 +117,12 @@ current folder by default and prints the path. A `HistoryError`, an `OSError` or
 - Two builds of one tag are byte-identical: `tests/test_pdf_build.py::test_two_builds_are_byte_identical`
 - The first release builds: `tests/test_pdf_build.py::test_first_release_builds`
 - A build refused for a missing tag leaves an existing output untouched and no other file: `tests/test_pdf_build.py::test_a_failed_build_leaves_nothing`
-- A failure during rendering leaves no partial file: `untested`
+- A failure during rendering leaves no partial file: `tests/test_pdf_build.py::test_a_failure_during_rendering_leaves_no_partial_file`
 - A previous tag with markup characters in its name builds: `tests/test_pdf_build.py::test_a_previous_tag_with_markup_characters_builds`
 - The newest real release tag builds (skipped in a checkout without tags): `tests/test_pdf_build.py::test_the_real_glossary_builds`
 - The command writes the default file name and prints it; reports a missing tag and an unwritable output as errors
   with exit 1; says to install the extra without reportlab; and requires `--release`: `tests/test_cli_pdf.py::test_pdf_command_writes_the_default_name`, `tests/test_cli_pdf.py::test_pdf_command_reports_a_missing_tag`, `tests/test_cli_pdf.py::test_pdf_command_reports_an_unwritable_output`, `tests/test_cli_pdf.py::test_pdf_command_without_reportlab`, `tests/test_cli_pdf.py::test_pdf_command_requires_release`
-- The diff ignores changes to `matches`, `properties`, `group`, `sources` and `owner`: `untested`
+- The diff ignores changes to `matches`, `properties`, `group`, `sources` and `owner`: `tests/test_pdf_history.py::test_the_diff_ignores_matches_properties_group_sources_and_owner`
 
 ## Known gaps (as found on 2026-12-09)
 

@@ -68,3 +68,24 @@ def test_a_scheme_file_with_a_space_and_a_non_ascii_name_loads(glossary_repo: Pa
     scheme = {"id": "e", "title": {"en": "E"}, "description": "About e.", "concepts": []}
     write_tag(glossary_repo, "v0.3.0", "2026-03-01T12:00:00+00:00", {"é a": scheme})
     assert [s.id for s in release(glossary_repo, "v0.3.0").schemes] == ["e"]
+
+
+def test_the_diff_ignores_matches_properties_group_sources_and_owner():
+    from businessglossary.model import Concept, Match, Scheme
+
+    def one(term: Concept) -> tuple[Scheme, ...]:
+        return (Scheme(id="s", title={"en": "S"}, concepts=(term,)),)
+
+    term = Concept(id="a", pref_label={"en": "A"}, definition="d")
+    ignored = term.model_copy(
+        update={
+            "matches": (Match(type="exact", source="FINOS CDM", url="https://cdm.finos.org"),),
+            "properties": {"events": ("X",)},
+            "group": "G",
+            "sources": ("finance-tools",),
+            "owner": "someone",
+        }
+    )
+    assert diff(one(term), one(ignored)) == Change(added=(), removed=(), changed=())
+    compared = term.model_copy(update={"definition": "other"})
+    assert diff(one(term), one(compared)).changed == (("a", ("definition",)),)  # a compared field still counts

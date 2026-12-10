@@ -77,7 +77,7 @@ On a published release, or by hand with a `tag` input:
   without either: `tests/test_release_metrics.py::test_scorecard_and_secrets`, `tests/test_release_metrics.py::test_scorecard_only`, `tests/test_release_metrics.py::test_secrets_only`, `tests/test_release_metrics.py::test_no_security_field_without_either`
 - An empty secrets count is not measured; a negative, non-numeric or fractional one is refused with exit 2: `tests/test_release_metrics.py::test_an_empty_secrets_count_is_not_measured`, `tests/test_release_metrics.py::test_a_bad_secrets_count_is_refused`
 - A malformed or non-JSON Scorecard file is left out with a warning, and a missing one is left out: `tests/test_release_metrics.py::test_a_malformed_scorecard_is_not_measured`, `tests/test_release_metrics.py::test_a_missing_scorecard_file_is_not_measured`, `tests/test_release_metrics.py::test_a_scorecard_file_that_is_not_json_is_not_measured`
-- The workflow keeps running after a failed gate, a failed Scorecard run or a failed secrets scan: `untested`
+- The workflow keeps running after a failed gate, a failed Scorecard run or a failed secrets scan: `tests/test_workflows.py::test_the_metrics_job_keeps_running_after_a_failed_gate_scorecard_run_or_secrets_scan`
 
 ## Known gaps (as found on 2026-12-09)
 

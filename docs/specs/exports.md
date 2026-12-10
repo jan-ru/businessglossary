@@ -89,11 +89,11 @@ another scheme is plain text naming that scheme.
   groups has its terms as `##` headings: `tests/test_glossary.py::test_markdown_without_title_and_ungrouped_terms`
 - Markdown of an unknown scheme raises `KeyError`: `tests/test_glossary.py::test_markdown_unknown_scheme`
 - Every packaged scheme renders, with its title in its default language: `tests/test_glossary.py::test_markdown_renders_every_real_scheme`
-- "Other" is placed where the first ungrouped term is, not last: `untested`
-- `validate` and `export` refuse an invalid glossary with exit code 1 and the problems on stderr: `untested`
+- "Other" is placed where the first ungrouped term is, not last: `tests/test_glossary.py::test_other_is_placed_where_the_first_ungrouped_term_is`
+- `validate` and `export` refuse an invalid glossary with exit code 1 and the problems on stderr: `tests/test_cli.py::test_validate_and_export_refuse_an_invalid_glossary_with_exit_1_and_the_problems_on_stderr`
 - `export` refuses `--scheme` without `--format markdown`, `markdown` without `--scheme`, and `--no-title` without
-  `markdown`: `untested`
-- `export --out` writes the file, creating its folder: `untested`
+  `markdown`: `tests/test_cli.py::test_export_refuses_a_scheme_without_markdown_markdown_without_a_scheme_and_no_title_without_markdown`
+- `export --out` writes the file, creating its folder: `tests/test_cli.py::test_export_out_writes_the_file_creating_its_folder`
 
 ## Known gaps (as found on 2026-12-09)
 

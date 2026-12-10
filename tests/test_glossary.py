@@ -162,3 +162,34 @@ def test_matches_in_jsonld_and_markdown():
     ref = f"FINOS CDM 6.0.0 [`cdm.event.common.TradeState`]({CDM_URL})"
     assert f"d\n\n*Definition from {ref}, license Apache-2.0.*" in md
     assert f"- **Matches:** exact: {ref}; close: FINOS CDM [`cdm.event.common.TradeState`]({CDM_URL})" in md
+
+
+def test_a_shared_label_is_found_when_the_labels_differ_only_in_spacing():
+    a = concept("a", pref_label={"en": "Fixed asset"})
+    b = concept("b", pref_label={"en": "Plant"}, alt_labels={"en": ("  fixed   ASSET ",)})
+    assert any("share the 'en' label 'fixed asset'" in p for p in validate(scheme(a, b)))
+
+
+def test_a_bad_language_tag_or_a_blank_preferred_label_is_reported():
+    problems = validate(scheme(concept("a", pref_label={"en": "A", "eng": "A"}), concept("b", pref_label={"en": " "})))
+    assert "a: bad language tag 'eng'" in problems
+    assert "b: empty prefLabel for 'en'" in problems
+    assert validate(scheme(concept("a", pref_label={"en": "A", "nl": "A"}))) == []
+
+
+def test_two_schemes_with_the_same_id_are_not_reported():
+    schemes = (
+        Scheme(id="s", title={"en": "S"}, concepts=(concept("a"),)),
+        Scheme(id="s", title={"en": "T"}, concepts=(concept("b"),)),
+    )
+    assert validate(schemes) == []
+
+
+def test_other_is_placed_where_the_first_ungrouped_term_is():
+    schemes = (
+        Scheme(
+            id="s", title={"en": "S"}, concepts=(concept("a", group="First"), concept("b"), concept("c", group="Last"))
+        ),
+    )
+    md = to_markdown(schemes, "s")
+    assert md.index("## First") < md.index("## Other") < md.index("## Last")

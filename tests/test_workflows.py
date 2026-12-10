@@ -1,0 +1,90 @@
+"""The CI and release workflows and the package's Python floor, read as data."""
+
+import tomllib
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+WORKFLOWS = ROOT / ".github" / "workflows"
+
+
+def workflow(name: str) -> dict:
+    data = yaml.safe_load((WORKFLOWS / name).read_text(encoding="utf-8"))
+    data["on"] = data.pop(True, data.get("on"))  # YAML 1.1 reads the key `on` as true
+    return data
+
+
+def runs(job: dict) -> list[str]:
+    return [step["run"] for step in job["steps"] if "run" in step]
+
+
+def test_the_package_needs_python_3_14_or_later():
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert project["requires-python"] == ">=3.14"
+
+
+def test_ci_runs_ruff_ruff_format_ty_and_pytest_on_python_3_14_and_3_15_with_the_locked_dependencies():
+    ci = workflow("main.yml")
+    assert set(ci["on"]) == {"push", "pull_request"}
+    test = ci["jobs"]["test"]
+    assert test["strategy"]["matrix"]["python-version"] == ["3.14", "3.15"]
+    assert runs(test) == [
+        "uv sync --locked",
+        "uv run ruff check",
+        "uv run ruff format --check",
+        "uv run ty check",
+        "uv run pytest",
+    ]
+
+
+def test_ci_checks_that_every_file_belongs_to_a_feature_and_every_citation_exists():
+    features = workflow("main.yml")["jobs"]["features"]
+    control_tower = next(s for s in features["steps"] if s.get("with", {}).get("repository") == "jan-ru/control-tower")
+    assert len(control_tower["with"]["ref"]) == 40  # pinned to a commit
+    assert runs(features) == [
+        f"uv run --no-project python {control_tower['with']['path']}/scripts/features.py --root ."
+    ]
+    assert "if" not in features  # on every push and pull request
+
+
+def test_every_pull_request_s_commits_are_scanned_for_secrets():
+    secrets = workflow("main.yml")["jobs"]["secrets"]
+    assert secrets["if"] == "github.event_name == 'pull_request'"
+    assert secrets["steps"][0]["with"]["fetch-depth"] == 0
+    scan = next(s for s in secrets["steps"] if s.get("uses", "").startswith("jan-ru/.github/actions/gitleaks@"))
+    assert scan["with"] == {
+        "scan": "commits",
+        "base": "${{ github.event.pull_request.base.sha }}",
+        "head": "${{ github.event.pull_request.head.sha }}",
+    }
+    assert "continue-on-error" not in scan  # a finding fails the check
+
+
+def test_a_published_release_gets_its_pdf_metrics_and_sbom_attached():
+    assets = workflow("release-assets.yml")
+    assert assets["on"]["release"] == {"types": ["published"]}
+    uploads = {
+        name: [r for r in runs(job) if r.startswith("gh release upload")] for name, job in assets["jobs"].items()
+    }
+    assert uploads == {
+        "pdf": ['gh release upload "$TAG" "businessglossary-$TAG.pdf" --clobber'],
+        "scorecard": [],
+        "metrics": ['gh release upload "$TAG" metrics.json --clobber'],
+        "sbom": ['gh release upload "$TAG" sbom.cdx.json --clobber'],
+    }
+
+
+def test_the_metrics_job_keeps_running_after_a_failed_gate_scorecard_run_or_secrets_scan():
+    metrics = workflow("release-assets.yml")["jobs"]["metrics"]
+    assert metrics["needs"] == "scorecard"
+    assert metrics["if"] == "${{ !cancelled() }}"  # runs when the scorecard job failed
+    steps = {s.get("id") or s.get("name") or s.get("uses"): s for s in metrics["steps"]}
+    assert steps["secrets"]["continue-on-error"] is True
+    assert steps["Fetch the Scorecard result, if there is one"]["continue-on-error"] is True
+    measure = steps["Measure the code at the tag"]["run"]
+    gates_start, gates_end = measure.index("set +e"), measure.index("set -e")
+    for gate in ("ruff_check=$?", "ruff_format=$?", "ty=$?", "pytest=$?"):
+        assert gates_start < measure.index(gate) < gates_end, gate
+    for gate in ('"ruff check=$ruff_check"', '"ruff format=$ruff_format"', '"ty=$ty"', '"pytest=$pytest"'):
+        assert f"--gate {gate}" in measure

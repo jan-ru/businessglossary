@@ -91,18 +91,18 @@ All three schemes but `investment` carry `imported_from`; `investment` was split
 - A label two concepts share, compared without case, is reported unless each lists the other in `related`; one
   direction is not enough: `tests/test_glossary.py::test_shared_label_needs_both_related_links`
 - The same word as labels in two different languages is not a shared label: `tests/test_glossary.py::test_same_word_in_two_languages_is_not_shared`
-- A shared label is also found when the labels differ only in spacing: `untested`
+- A shared label is also found when the labels differ only in spacing: `tests/test_glossary.py::test_a_shared_label_is_found_when_the_labels_differ_only_in_spacing`
 - A `broader` or `related` id that names no concept, or the concept itself, is reported: `tests/test_glossary.py::test_dangling_and_self_links`
 - A `broader` cycle is reported: `tests/test_glossary.py::test_broader_cycle`
 - A concept without an `en` preferred label is reported: `tests/test_glossary.py::test_pivot_label_required`
 - An `approved` concept without an owner is reported: `tests/test_glossary.py::test_approved_needs_owner`
 - A verbatim match needs a version and a license, and a concept may have only one: `tests/test_glossary.py::test_verbatim_match_needs_version_and_license_and_is_unique`
 - A match whose `url` is not http or https is refused by the model: `tests/test_glossary.py::test_match_url_must_be_http`
-- A bad language tag or a blank preferred label is reported: `untested`
+- A bad language tag or a blank preferred label is reported: `tests/test_glossary.py::test_a_bad_language_tag_or_a_blank_preferred_label_is_reported`
 - `label` gives the label in the asked language and falls back to English; `concept` raises `KeyError` for an
   unknown id: `tests/test_glossary.py::test_lookup`
 - `import businessglossary` and `load()` do not import reportlab: `tests/test_pdf_markup.py::test_core_import_does_not_load_reportlab`
-- Two schemes with the same id are not reported: `untested`
+- Two schemes with the same id are not reported: `tests/test_glossary.py::test_two_schemes_with_the_same_id_are_not_reported`
 
 ## Known gaps (as found on 2026-12-09)
 
