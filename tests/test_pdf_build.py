@@ -85,3 +85,24 @@ def test_the_contents_show_the_anchor_pages(glossary_repo: Path, tmp_path: Path,
     build("v0.2.0", tmp_path / "g.pdf", glossary_repo)
     assert seen[0] == ["", "", "", "", ""]
     assert seen[1] == ["2", "3", "4", "5", "6"]
+
+
+def test_a_failure_during_rendering_leaves_no_partial_file(glossary_repo: Path, tmp_path: Path, monkeypatch):
+    from businessglossary import pdf
+
+    real = pdf.write_pdf
+
+    def fails_while_writing(story, target, **meta):
+        if isinstance(target, io.BytesIO):
+            return real(story, target, **meta)  # the first pass, in memory
+        Path(target).write_bytes(b"%PDF-partial")
+        raise RuntimeError("rendering failed")
+
+    monkeypatch.setattr(pdf, "write_pdf", fails_while_writing)
+    out = tmp_path / "out" / "g.pdf"
+    out.parent.mkdir()
+    out.write_bytes(b"old")
+    with pytest.raises(RuntimeError, match="rendering failed"):
+        build("v0.2.0", out, glossary_repo)
+    assert out.read_bytes() == b"old"
+    assert [p.name for p in out.parent.iterdir()] == ["g.pdf"]

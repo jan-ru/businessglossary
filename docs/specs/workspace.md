@@ -71,12 +71,12 @@ Weekly, on Mondays, for GitHub Actions and for uv.
 
 `uv run pytest`. Each statement ends in the tests that prove it, written `path::test` from the repository root.
 
-- The package needs Python 3.14 or later: `untested`
+- The package needs Python 3.14 or later: `tests/test_workflows.py::test_the_package_needs_python_3_14_or_later`
 - `import businessglossary` works without the `pdf` extra's reportlab: `tests/test_pdf_markup.py::test_core_import_does_not_load_reportlab`
-- CI runs ruff, ruff format, ty and pytest on Python 3.14 and 3.15 with the locked dependencies: `untested`
-- CI fails when a tracked file belongs to no feature or a spec cites a test that does not exist: `untested`
-- Every pull request's commits are scanned for secrets: `untested`
-- A published release gets its PDF, `metrics.json` and `sbom.cdx.json` attached: `untested`
+- CI runs ruff, ruff format, ty and pytest on Python 3.14 and 3.15 with the locked dependencies: `tests/test_workflows.py::test_ci_runs_ruff_ruff_format_ty_and_pytest_on_python_3_14_and_3_15_with_the_locked_dependencies`
+- CI fails when a tracked file belongs to no feature or a spec cites a test that does not exist: `tests/test_workflows.py::test_ci_checks_that_every_file_belongs_to_a_feature_and_every_citation_exists`
+- Every pull request's commits are scanned for secrets: `tests/test_workflows.py::test_every_pull_request_s_commits_are_scanned_for_secrets`
+- A published release gets its PDF, `metrics.json` and `sbom.cdx.json` attached: `tests/test_workflows.py::test_a_published_release_gets_its_pdf_metrics_and_sbom_attached`
 
 ## Known gaps (as found on 2026-12-09)
 

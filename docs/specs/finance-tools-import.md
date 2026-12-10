@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-09
 - **Status:** retired. It ran for the first import and once more on 2026-12-06 (finance-tools `6bdd75a`); its
-  docstring says "do not run". Kept for the record. It has no tests. Describes the code at `e87b6e6`
+  docstring says "do not run". Kept for the record. Its tests run it against a minimal finance-tools checkout. Describes the code at `e87b6e6`
 - **Decision records:** none in this repository; retired by finance-tools ADR-128, under which finance-tools renders
   its glossary pages from this package. The README's "Seeded content" section records the import
 - **Code:** [`scripts/import_finance_tools.py`](../../scripts/import_finance_tools.py)
@@ -50,10 +50,10 @@ the source text does not state.
 
 `uv run pytest`. Each statement ends in the tests that prove it, written `path::test` from the repository root.
 
-- The script writes one scheme file per source, every concept `draft`: `untested`
-- A row whose cell count differs from its header stops the import: `untested`
-- An id shared by two sources stops the import before any file is written: `untested`
-- Relative links are rewritten to absolute finance-tools URLs: `untested`
+- The script writes one scheme file per source, every concept `draft`: `tests/test_import_finance_tools.py::test_the_script_writes_one_scheme_file_per_source_every_concept_draft`
+- A row whose cell count differs from its header stops the import: `tests/test_import_finance_tools.py::test_a_row_whose_cell_count_differs_from_its_header_stops_the_import`
+- An id shared by two sources stops the import before any file is written: `tests/test_import_finance_tools.py::test_an_id_shared_by_two_sources_stops_the_import_before_any_file_is_written`
+- Relative links are rewritten to absolute finance-tools URLs: `tests/test_import_finance_tools.py::test_relative_links_are_rewritten_to_absolute_finance_tools_urls`
 
 ## Known gaps (as found on 2026-12-09)
 
