@@ -1,6 +1,7 @@
 """``scripts/import_finance_tools.py``: the retired one-off migration, against a minimal finance-tools checkout."""
 
 import importlib.util
+import sys
 from pathlib import Path
 
 import pytest
@@ -38,7 +39,11 @@ def load_script():
     spec = importlib.util.spec_from_file_location("import_finance_tools", SCRIPT)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    sys.modules[spec.name] = module  # a dataclass looks its module up while the class is made
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        del sys.modules[spec.name]
     return module
 
 
