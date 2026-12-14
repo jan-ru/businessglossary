@@ -13,7 +13,13 @@ exported as JSON (for apps), JSON-LD (for semantic tooling) and Markdown (for do
 | `businessglossary/validate.py` | Unique ids, links resolve, no `broader` cycles, `en` label required, a label two concepts share only when each lists the other in `related`, a verbatim match names its version and license (one per term) |
 | `businessglossary/export.py` | `to_json` (adds `narrower`, symmetric `related`) and `to_jsonld` (SKOS) |
 | `businessglossary/markdown.py` | `to_markdown`: one scheme as a Markdown page, deterministic, with an anchor per term |
+| `businessglossary/__main__.py` | The command line: `validate`, `export` and `pdf` |
+| `businessglossary/pdf/` | The release PDF (needs the `pdf` extra): glossary history from the tags, pages, styles, layout |
 | `scripts/import_finance_tools.py` | One-off migration from the finance-tools Markdown glossaries |
+| `scripts/release_metrics.py` | Writes a release's `metrics.json` (see [Release assets](#release-assets)) |
+| `features.toml` | The feature registry: every tracked file belongs to a feature (checked in CI) |
+| `docs/specs/` | One as-built spec per feature, each statement citing its tests |
+| `CONTRIBUTING.md` | How to contribute |
 
 ## Use
 
@@ -29,13 +35,26 @@ uv run ruff check && uv run ruff format --check
 uv run ty check
 ```
 
+Python 3.14 is the floor (`requires-python`); `.python-version` pins 3.15, so a plain `uv sync`
+uses 3.15 locally.
+
+## CI
+
+`.github/workflows/main.yml` runs on every pull request and on `main`:
+
+- `test`: `uv sync --locked`, ruff (check and format), ty and pytest, on Python 3.14 and 3.15.
+- `features`: [jan-ru/control-tower](https://github.com/jan-ru/control-tower)'s `features.py`
+  checks that `features.toml` owns every tracked file and that every spec statement cites a test
+  that exists. See [CONTRIBUTING.md](CONTRIBUTING.md) to run it locally.
+- `secrets`: on a pull request, gitleaks over its own commits, with `.gitleaks.toml`.
+
 ## Use from another project
 
 The YAML ships inside the package, so a project that depends on `businessglossary` reads
 terms from it instead of keeping a copy. Pin a release tag:
 
 ```bash
-uv add "businessglossary @ git+https://github.com/jan-ru/businessglossary@v0.1.0"
+uv add "businessglossary @ git+https://github.com/jan-ru/businessglossary@v0.1.3"
 ```
 
 ```python
