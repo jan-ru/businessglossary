@@ -3,8 +3,8 @@
 - **Date:** 2026-12-09
 - **Status:** implemented and attached to every release by the `pdf` job of `release-assets.yml`. Describes the code
   at `e87b6e6`
-- **Decision records:** [release PDF design](../superpowers/specs/2026-12-06-release-pdf-design.md) (approved
-  2026-12-06, amended 2026-12-07) and its [implementation plan](../superpowers/plans/2026-12-07-release-pdf.md). The
+- **Decision records:** [release PDF design](https://github.com/jan-ru/businessglossary/blob/89c93164ef78f2d9732c7946a819d8e9e5c01a99/docs/superpowers/specs/2026-12-06-release-pdf-design.md) (approved
+  2026-12-06, amended 2026-12-07) and its [implementation plan](https://github.com/jan-ru/businessglossary/blob/89c93164ef78f2d9732c7946a819d8e9e5c01a99/docs/superpowers/plans/2026-12-07-release-pdf.md). The
   code differs from them in two names: the workflow is `release-assets.yml`, not `release-pdf.yml`, and it runs
   `uv sync --locked --extra pdf`. The plan's "Python ≥3.13" predates the 3.14 floor ([workspace](workspace.md))
 - **Code:** [`pdf/__init__.py`](../../businessglossary/pdf/__init__.py) (`build`),

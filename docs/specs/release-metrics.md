@@ -3,8 +3,8 @@
 - **Date:** 2026-12-09
 - **Status:** implemented; the `metrics` job of `release-assets.yml` attaches `metrics.json` to every release, and
   jan-ru/control-tower collects it. Describes the code at `e87b6e6`
-- **Decision records:** [Scorecard and gitleaks from shared actions](../superpowers/specs/2026-12-07-shared-security-actions-design.md)
-  and its [plan](../superpowers/plans/2026-12-07-shared-security-actions.md), for the `security` fields only; the base
+- **Decision records:** [Scorecard and gitleaks from shared actions](https://github.com/jan-ru/businessglossary/blob/89c93164ef78f2d9732c7946a819d8e9e5c01a99/docs/superpowers/specs/2026-12-07-shared-security-actions-design.md)
+  and its [plan](https://github.com/jan-ru/businessglossary/blob/89c93164ef78f2d9732c7946a819d8e9e5c01a99/docs/superpowers/plans/2026-12-07-shared-security-actions.md), for the `security` fields only; the base
   script has no design record here. The format is control-tower's metrics v1 (its ADR-0003, ADR-0005 for Scorecard,
   ADR-0009 and ADR-0011 for Scorecard and secrets); jan-ru/.github ADR-0002 for the shared actions
 - **Code:** [`scripts/release_metrics.py`](../../scripts/release_metrics.py), the `scorecard` and `metrics` jobs in
