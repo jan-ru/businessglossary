@@ -47,18 +47,21 @@ concepts:
 - id: product-system
   pref_label:
     en: product system
-  definition: 'One of the three groups under the core mission ([mission.md](https://github.com/jan-ru/finance-tools/blob/main/docs/mission.md)):
-    **Accounting**, **Planning & Budgeting**, **Investment**. Education is not a fourth product system
-    — it shares the workspace''s environment and `shared/*` libraries but sits outside the mission.'
+  definition: 'One of the three groups of packages, one per financial function in the mission ([mission.md](https://github.com/jan-ru/finance-tools/blob/main/docs/mission.md)):
+    **Accounting**, **Planning & Budgeting**, **Investment**. Education is not a fourth product system:
+    it serves the mission''s education purpose, is not a financial function of its own, and is released
+    on its own train (ADR-073).'
   alt_labels:
     en: []
   group: Repo structure
   sources:
   - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0074-yahoo-finance-shared-substrate.md
   - https://github.com/jan-ru/finance-tools/blob/main/docs/architecture/workspace.dsl
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/mission.md
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0073-two-release-trains.md
   properties:
     source_text:
-    - ADR-074, workspace.dsl
+    - ADR-074, workspace.dsl, mission.md, ADR-073
 - id: shared-substrate
   pref_label:
     en: shared substrate
