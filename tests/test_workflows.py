@@ -40,11 +40,9 @@ def test_ci_runs_ruff_ruff_format_ty_and_pytest_on_python_3_14_and_3_15_with_the
 
 def test_ci_checks_that_every_file_belongs_to_a_feature_and_every_citation_exists():
     features = workflow("main.yml")["jobs"]["features"]
-    control_tower = next(s for s in features["steps"] if s.get("with", {}).get("repository") == "jan-ru/control-tower")
-    assert len(control_tower["with"]["ref"]) == 40  # pinned to a commit
-    assert runs(features) == [
-        f"uv run --no-project python {control_tower['with']['path']}/scripts/features.py --root ."
-    ]
+    checker = next(s for s in features["steps"] if s.get("uses", "").startswith("jan-ru/control-tower@"))
+    assert len(checker["uses"].split("@")[1]) == 40  # control-tower's released action, pinned to a commit
+    assert runs(features) == []  # the action runs the check; nothing else does
     assert "if" not in features  # on every push and pull request
 
 
