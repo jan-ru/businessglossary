@@ -30,7 +30,7 @@ tested and scanned for secrets, and whose every published release gets its PDF, 
 - **Least privilege.** CI's token is read-only; the release workflow grants nothing by default and each job asks for
   what it needs. Inputs reach shells through `env`.
 - **Shared actions pinned by full commit**: gitleaks and Scorecard from jan-ru/.github at `41584c33` (its tag
-  2026.12.08); the feature check from jan-ru/control-tower at `4b911ea2`.
+  2026.12.08); the feature check, jan-ru/control-tower's action, at `693b80b9` (its tag 2026.12.16).
 - **Every tracked file belongs to a feature** in `features.toml` (control-tower ADR-0016), and every spec statement
   cites tests that exist or says `untested`.
 
@@ -47,8 +47,8 @@ On pushes to `main` and on every pull request, with `contents: read`:
 
 - **`test`**, for Python 3.14 and 3.15: a full-history checkout with tags (the PDF tests read the release tags),
   `uv sync --locked`, `ruff check`, `ruff format --check`, `ty check`, `pytest`.
-- **`features`**: control-tower's standard-library `features.py`, checked out at its pinned commit, run on Python
-  3.14 with `--root .`.
+- **`features`**: control-tower's released action (its ADR-0038), pinned by commit, which runs its `features.py` on
+  Python 3.14 with `--root .`; the statements marked `untested` are a ratchet held in `features.toml` (none today).
 - **`secrets`**, pull requests only: the shared gitleaks action over the pull request's commits, base to head, with
   `.gitleaks.toml` (gitleaks' default rules, no allowlist).
 
