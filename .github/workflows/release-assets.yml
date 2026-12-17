@@ -119,6 +119,11 @@ jobs:
           uv run ruff check --output-format json > ../ruff.json; ruff_check=$?
           uv run ruff format --check; ruff_format=$?
           uv run ty check --output-format concise > ../ty.txt; ty=$?
+          # deptry only where the tag has it: an older tag leaves the gate out (not measured), not failed.
+          deptry_gate=()
+          if uv run --no-sync deptry --version > /dev/null 2>&1; then
+            uv run --no-sync deptry .; deptry_gate=(--gate "deptry=$?")
+          fi
           uv run --with pytest-cov pytest --cov=businessglossary --cov-report=json:../coverage.json \
             --junitxml=../junit.xml; pytest=$?
           set -e
@@ -126,7 +131,7 @@ jobs:
             --repo "$REPO" --ref "refs/tags/$TAG" --commit "$(git rev-parse HEAD)" --run-url "$RUN_URL" \
             --junit ../junit.xml --coverage ../coverage.json --ruff ../ruff.json --ty ../ty.txt \
             --gate "ruff check=$ruff_check" --gate "ruff format=$ruff_format" --gate "ty=$ty" \
-            --gate "pytest=$pytest" \
+            --gate "pytest=$pytest" "${deptry_gate[@]}" \
             --scorecard ../scorecard/scorecard.json --secrets-found "$SECRETS_FOUND" \
             --out ../metrics.json
           cat ../metrics.json

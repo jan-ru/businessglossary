@@ -35,12 +35,13 @@ On a published release, or by hand with a `tag` input:
 
 1. **`scorecard`**: no checkout; the shared Scorecard action with the token's read scopes. A result is uploaded as
    the workflow artifact `scorecard`.
-2. **`metrics`** (after `scorecard`, unless cancelled): checks out the default branch for the script and the tag,
-   with its tags, into `release/`. The shared gitleaks action counts secrets in the tree at the tag
-   (`continue-on-error`). It downloads the Scorecard artifact if there is one. Then, in `release/`, `uv sync --locked`
-   and, with `set +e`, `ruff check` (JSON), `ruff format --check`, `ty check` (concise), and pytest with coverage of
-   `businessglossary` and a JUnit report, each exit code kept as a gate. The script writes `metrics.json`, which is
-   printed and uploaded with `gh release upload --clobber`.
+2. **`metrics`** (after `scorecard`, unless cancelled): checks out the default branch for the script and the tag, with
+   its tags, into `release/`. The shared gitleaks action counts secrets in the tree at the tag (`continue-on-error`).
+   It downloads the Scorecard artifact if there is one. Then, in `release/`, `uv sync --locked` and, with `set +e`,
+   `ruff check` (JSON), `ruff format --check`, `ty check` (concise), `deptry .` when the tag's lockfile has deptry,
+   and pytest with coverage of `businessglossary` and a JUnit report, each exit code kept as a gate. A tag from before
+   deptry was added has no `deptry` gate (not measured) rather than a failed one. The script writes `metrics.json`,
+   which is printed and uploaded with `gh release upload --clobber`.
 
 ## The script
 
@@ -78,6 +79,7 @@ On a published release, or by hand with a `tag` input:
 - An empty secrets count is not measured; a negative, non-numeric or fractional one is refused with exit 2: `tests/test_release_metrics.py::test_an_empty_secrets_count_is_not_measured`, `tests/test_release_metrics.py::test_a_bad_secrets_count_is_refused`
 - A malformed or non-JSON Scorecard file is left out with a warning, and a missing one is left out: `tests/test_release_metrics.py::test_a_malformed_scorecard_is_not_measured`, `tests/test_release_metrics.py::test_a_missing_scorecard_file_is_not_measured`, `tests/test_release_metrics.py::test_a_scorecard_file_that_is_not_json_is_not_measured`
 - The workflow keeps running after a failed gate, a failed Scorecard run or a failed secrets scan: `tests/test_workflows.py::test_the_metrics_job_keeps_running_after_a_failed_gate_scorecard_run_or_secrets_scan`
+- deptry is a gate only for a tag whose lockfile has it; an older tag leaves the gate out: `tests/test_workflows.py::test_the_metrics_job_reports_deptry_as_a_gate_only_for_a_tag_that_has_it`
 
 ## Known gaps (as found on 2026-12-09)
 
