@@ -443,3 +443,77 @@ concepts:
   properties:
     where:
     - audit_trail table
+- id: loonheffing
+  pref_label:
+    nl: Loonheffing
+    en: Wage tax
+  definition: Wage tax and social-insurance contributions withheld on salaries, filed and paid monthly.
+    Controlled by the LB filing, payment and year-end checks.
+  alt_labels:
+    nl:
+    - LB
+  group: Tax
+  sources:
+  - https://github.com/jan-ru/a-bos-effect/blob/main/processes/README.md
+- id: omzetbelasting
+  pref_label:
+    nl: Omzetbelasting
+    en: VAT
+  definition: Value added tax, filed and paid quarterly. Controlled by the VAT filing, payment and year-end
+    checks.
+  alt_labels:
+    nl:
+    - btw
+  group: Tax
+  sources:
+  - https://github.com/jan-ru/a-bos-effect/blob/main/processes/README.md
+- id: vennootschapsbelasting
+  pref_label:
+    nl: Vennootschapsbelasting
+    en: Corporate income tax
+  definition: Tax on a company's profit, filed annually and paid on the assessment. Controlled by the VPB
+    filing and payment checks.
+  alt_labels:
+    nl:
+    - VPB
+  group: Tax
+  sources:
+  - https://github.com/jan-ru/a-bos-effect/blob/main/processes/README.md
+- id: aanslag
+  pref_label:
+    nl: Aanslag
+    en: Tax assessment
+  definition: A notice from the Belastingdienst setting the tax due and its payment due dates, either
+    provisional (`voorlopige aanslag`) or final (`definitieve aanslag`). a-bos records one row per due
+    date. Not a risk assessment.
+  alt_labels:
+    nl:
+    - Voorlopige aanslag
+    - Definitieve aanslag
+  related:
+  - termijn
+  group: Tax
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0117-control-schedule-in-the-policy-register.md
+  - https://github.com/jan-ru/a-bos-effect/blob/main/src/Assessments.ts
+- id: termijn
+  pref_label:
+    nl: Termijn
+    en: Instalment
+  definition: One due date of a provisional assessment paid in monthly instalments, numbered from 1. Each
+    is one run of the payment check, period `<assessment>/<instalment>`.
+  related:
+  - aanslag
+  group: Tax
+  sources:
+  - https://github.com/jan-ru/a-bos-effect/blob/main/src/Assessments.ts
+- id: werkdag
+  pref_label:
+    nl: Werkdag
+    en: Working day
+  definition: Monday to Friday, excluding the public holidays of article 3 of the Algemene termijnenwet
+    (Good Friday is not one). Control schedules count in working days; deadlines are never moved.
+  group: Tax
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0117-control-schedule-in-the-policy-register.md
+  - https://github.com/jan-ru/a-bos-effect/blob/main/src/Workdays.ts

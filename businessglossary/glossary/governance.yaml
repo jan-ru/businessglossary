@@ -221,3 +221,273 @@ concepts:
       operations.
   sources:
   - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0119-a-kci-breach-lasts-until-its-resolution-is-recorded.md
+- id: policy-register
+  pref_label:
+    en: Policy register
+  definition: |-
+    The TOML file (`a-bos/policies/register.toml`) that lists an entity's policies,
+    procedures, controls, risks, risk assessments, indicators and control schedules.
+    It is the source the rest is derived from: the status snapshot computes its runs
+    from it, and where a process model and the register disagree, the model is wrong.
+  related:
+  - policy
+  - procedure
+  - control
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0116-policies-and-procedures-in-the-policy-register.md
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0117-control-schedule-in-the-policy-register.md
+  - https://github.com/jan-ru/a-bos-effect/blob/main/src/Register.ts
+- id: evidence-store
+  pref_label:
+    en: Evidence store
+  definition: |-
+    The append-only SQLite file, one per client under `FT_DATA_DIR`, where a-bos records
+    each control evaluation (`ControlEvaluated`). Rows are never updated or deleted; a
+    mistake is fixed by a correction that supersedes the row.
+  related:
+  - control
+  - correction
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0115-control-evidence-store.md
+  - https://github.com/jan-ru/a-bos-effect/blob/main/src/Store.ts
+- id: correction
+  pref_label:
+    en: Correction
+  definition: |-
+    A new row in an append-only store that supersedes one earlier row of the same run
+    (`--supersedes`). The result shown is the end of the correction chain, but the
+    original row's recording time still decides whether the run was on time.
+  related:
+  - evidence-store
+  sources:
+  - https://github.com/jan-ru/a-bos-effect/blob/main/src/Store.ts
+- id: control-run
+  pref_label:
+    en: Control run
+  definition: |-
+    One due execution of a control for one period: a month (`2026-10`), a quarter
+    (`2026-Q3`), a year (`2026`), or an instalment of a tax assessment
+    (`<assessment>/<instalment>`). Runs are computed from the policy register's schedules
+    and the working-day calendar; a missing run is computed, never recorded.
+  related:
+  - control
+  - run-state
+  - linked-date
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0117-control-schedule-in-the-policy-register.md
+  - https://github.com/jan-ru/a-bos-effect/blob/main/src/Status.ts
+- id: run-state
+  pref_label:
+    en: Run state
+  definition: |-
+    Where a control run stands as of a date: **on time** (its original row was recorded
+    by the due-by date), **late** (recorded after it), **missing** (nothing recorded and
+    the due-by date has passed) or **to be submitted** (nothing recorded yet, not yet
+    due). A failed check recorded on time is on time.
+  related:
+  - control-run
+  - due-by-date
+  sources:
+  - https://github.com/jan-ru/a-bos-effect/blob/main/src/Status.ts
+- id: due-by-date
+  pref_label:
+    en: Due-by date
+  definition: |-
+    The last day a control run can be recorded and still count as on time: its run date
+    plus the **grace** of the indicator that watches it, as a date in Amsterdam.
+  alt_labels:
+    en:
+    - Grace
+  related:
+  - run-state
+  sources:
+  - https://github.com/jan-ru/a-bos-effect/blob/main/src/Status.ts
+- id: linked-date
+  pref_label:
+    en: Linked date
+  definition: |-
+    The date a control was linked in the policy register (`linked_on`). Only runs whose
+    run date falls on or after it count; no run is due before it.
+  related:
+  - control-run
+  sources:
+  - https://github.com/jan-ru/a-bos-effect/blob/main/src/Register.ts
+- id: status-snapshot
+  pref_label:
+    en: Status snapshot
+  definition: |-
+    The controls' runs, evidence and KCI as of a date, built only from what had been
+    recorded by then (evaluations, assessment due dates, breach resolutions), so a report
+    for a past date gives the same answer when run again later.
+  alt_labels:
+    en:
+    - Snapshot (as of)
+  related:
+  - control-run
+  - kci-breach
+  sources:
+  - https://github.com/jan-ru/a-bos-effect/blob/main/src/Status.ts
+- id: kci-breach
+  pref_label:
+    en: KCI breach
+  definition: |-
+    One watched control run that is late or missing. It is computed, never recorded; it
+    begins the day after the run's due-by date and lasts until a breach resolution is
+    recorded. Resolved, a late run stays late.
+  related:
+  - key-indicators-kri-kci-kpi
+  - breach-resolution
+  - unsupported-net-rating
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0119-a-kci-breach-lasts-until-its-resolution-is-recorded.md
+  - https://github.com/jan-ru/a-bos-effect/blob/main/src/Resolutions.ts
+  properties:
+    events:
+    - KCIBreached
+- id: breach-resolution
+  pref_label:
+    en: Breach resolution
+  definition: |-
+    The record that ends a KCI breach: a note on what was done, recorded by the
+    indicator's `escalate_to` role for that indicator, control and period. Only a late run
+    can be resolved; a missing run is recorded first. It takes effect when recorded and
+    cannot be back-dated.
+  related:
+  - kci-breach
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0119-a-kci-breach-lasts-until-its-resolution-is-recorded.md
+  - https://github.com/jan-ru/a-bos-effect/blob/main/src/Resolutions.ts
+  properties:
+    events:
+    - BreachResolved
+- id: gross-net-rating
+  pref_label:
+    en: Gross / net rating
+  definition: |-
+    A risk's rating before (gross) and after (net) its controls, taken from its most
+    recent risk assessment of each basis and named on the entity's risk scale. A risk
+    with no net assessment is carried at its gross rating.
+  alt_labels:
+    en:
+    - Inherent / residual rating
+  related:
+  - risk
+  - risk-scale
+  - unsupported-net-rating
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/a-bos/docs/adr/ADR-0007-Risk-Cycle.md
+  - https://github.com/jan-ru/a-bos-effect/blob/main/src/Risks.ts
+- id: unsupported-net-rating
+  pref_label:
+    en: Unsupported net rating
+  definition: |-
+    A risk's net rating while a KCI watching a control that treats the risk is breached:
+    the evidence does not support it. The snapshot says so; no assessment is edited.
+  related:
+  - gross-net-rating
+  - kci-breach
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0119-a-kci-breach-lasts-until-its-resolution-is-recorded.md
+  - https://github.com/jan-ru/a-bos-effect/blob/main/src/Risks.ts
+- id: risk-scale
+  pref_label:
+    en: Risk scale
+  definition: |-
+    The named levels an entity's risk assessments use (`[scale.<ENTITY>]` in the policy
+    register), so a rating reads `2 medium` rather than `2`.
+  related:
+  - gross-net-rating
+  sources:
+  - https://github.com/jan-ru/a-bos-effect/blob/main/src/Register.ts
+- id: tax-control-checks
+  pref_label:
+    en: Filing / payment / year-end check
+  definition: |-
+    The three kinds of tax control: the **filing check** (the return was filed on time,
+    seen in the tax portal), the **payment check** (it was paid on time) and the
+    **year-end check** (the year's returns agree with the ledger). LB and VAT have all
+    three; VPB has filing and payment only.
+  related:
+  - control
+  sources:
+  - https://github.com/jan-ru/a-bos-effect/blob/main/processes/README.md
+- id: process-model
+  pref_label:
+    en: Process model (BPMN)
+  definition: |-
+    A BPMN 2.0 diagram of a process, such as the LB, VAT and VPB tax processes. A
+    control's task carries the control's id, so a run's status can colour it without a
+    mapping table; every other activity has a semantic id `<process>.<verb-object>`.
+  related:
+  - control
+  - process-state
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/a-bos/docs/adr/ADR-0008-Process-Model-And-Activity-Identity.md
+  - https://github.com/jan-ru/a-bos-effect/blob/main/processes/README.md
+- id: process-state
+  pref_label:
+    en: Process state
+  definition: |-
+    The status of each control run, keyed by control and period, held in Cloudflare D1
+    so a process model can show it. Design only (December 2026): D1 holds process state
+    and evidence hashes, never the proof files themselves.
+  related:
+  - process-model
+  - pseudonymous-client-id
+- id: pseudonymous-client-id
+  pref_label:
+    en: Pseudonymous client ID
+  definition: |-
+    The key that identifies a client outside `FT_DATA_DIR` (for example in D1) without
+    naming them, so process state can leave the machine while client data does not.
+    Design only (December 2026).
+  related:
+  - process-state
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0088-client-data-outside-the-repository.md
+- id: mission
+  pref_label:
+    en: Mission
+  definition: |-
+    The governance document that states what the organisation is for. The first type
+    the document reader lists.
+  related:
+  - vision
+  sources:
+  - https://github.com/jan-ru/a-bos-effect/blob/main/web/Frontmatter.ts
+- id: vision
+  pref_label:
+    en: Vision
+  definition: |-
+    The governance document that states where the organisation is heading, which the
+    policies and procedures serve.
+  related:
+  - mission
+  sources:
+  - https://github.com/jan-ru/a-bos-effect/blob/main/web/Frontmatter.ts
+- id: review-date
+  pref_label:
+    en: Review date
+  definition: |-
+    The date a governance document is next due for review (`review_date`, `YYYY-MM-DD`),
+    part of its front-matter with title, type, owner and version.
+  sources:
+  - https://github.com/jan-ru/a-bos-effect/blob/main/web/Frontmatter.ts
+- id: adr
+  pref_label:
+    en: ADR
+  definition: |-
+    Architecture Decision Record: one decision, its context and its consequences, in one
+    file. A changed decision is a new ADR that supersedes the old one.
+  alt_labels:
+    en:
+    - Architecture Decision Record
+- id: reference-repository-document
+  pref_label:
+    en: Reference / repository document
+  definition: |-
+    The document reader's types for Markdown files without front-matter: **repository**
+    for a README, SECURITY, CHANGELOG and the like, **reference** for any other file not
+    under `adr/`, `processes/` or `policies/`.
+  sources:
+  - https://github.com/jan-ru/a-bos-effect/blob/main/web/ExternalDocuments.ts
