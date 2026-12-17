@@ -21,8 +21,8 @@ semantic tooling SKOS, and documentation sites a Markdown page per scheme that t
   symmetric, so a reader needs neither.
 - **JSON-LD is the same data as SKOS nodes**, with IRIs under `https://jan-ru.github.io/businessglossary/`
   (`term/<id>`, `scheme/<id>`, and `vocab#` for the `bg:` terms SKOS lacks).
-- **Markdown is one scheme per file and deterministic**: file order, no timestamp, so a consumer can regenerate it in
-  CI and fail on any difference. The other schemes are passed in only to resolve links.
+- **Markdown is one scheme per file and deterministic**: file order, no timestamp, no version, so a consumer can
+  regenerate it in CI and fail on any difference. The other schemes are passed in only to resolve links.
 - **The command line validates first.** `validate` and `export` load the glossary, run `validate()`, and stop with
   exit code 1 and the problems on stderr if there are any; nothing is exported from an invalid glossary.
 - **A glossary that cannot be read is a problem, not a traceback and not an empty glossary.** Unlike the library's
@@ -55,7 +55,9 @@ with `dcterms:title` (no description); then its concepts as `skos:Concept` nodes
 `to_markdown(schemes, scheme_id, *, title=True)` raises `KeyError("no scheme 'x'; have ...")` for an unknown scheme.
 The page is:
 
-- an HTML comment naming the generator, its version and the scheme, and saying not to edit the file;
+- an HTML comment naming the generator and the scheme, and saying not to edit the file. It names no version, so a
+  release changes only the pages whose terms changed; a consumer that needs the version records its own pin
+  (finance-tools' `glossary_docs` marker does);
 - with `title`, the scheme's `#` title and its description;
 - the terms in YAML order, under `##` group headings in order of first appearance (a term without a group goes under
   "Other", placed where the first such term is), or as `##` headings when no term has a group, else `###`.
@@ -95,6 +97,7 @@ another scheme is plain text naming that scheme.
 - Markdown of a verbatim term credits its source and license, and lists every match: `tests/test_glossary.py::test_matches_in_jsonld_and_markdown`
 - Markdown without a title leaves out the heading and description but keeps the generator comment; a scheme with no
   groups has its terms as `##` headings: `tests/test_glossary.py::test_markdown_without_title_and_ungrouped_terms`
+- The generator comment names no version, so a page renders the same under every release for the same terms: `tests/test_glossary.py::test_markdown_names_no_version_so_a_release_changes_only_pages_whose_terms_changed`
 - Markdown of an unknown scheme raises `KeyError`: `tests/test_glossary.py::test_markdown_unknown_scheme`
 - Every packaged scheme renders, with its title in its default language: `tests/test_glossary.py::test_markdown_renders_every_real_scheme`
 - "Other" is placed where the first ungrouped term is, not last: `tests/test_glossary.py::test_other_is_placed_where_the_first_ungrouped_term_is`
@@ -109,8 +112,6 @@ another scheme is plain text naming that scheme.
 
 ## Known gaps (as found on 2026-12-09)
 
-- **Markdown is deterministic for one installed version only**: the generator comment carries `__version__`, so every
-  release changes every generated page, even when no term changed.
 - **The exporters trust their input.** `to_json`, `to_jsonld` and `to_markdown` do not validate; given a dangling
   link they raise `KeyError` (reproduced for `to_json`). The command line is safe because it validates first.
 - **The JSON-LD export leaves out** `skos:narrower`, scheme descriptions, `group`, `properties` and `owner`.
