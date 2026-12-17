@@ -9,7 +9,7 @@ from xml.sax.saxutils import escape
 from reportlab.lib.units import mm
 from reportlab.platypus import Flowable, KeepTogether, Paragraph, Spacer, Table, TableStyle
 
-from businessglossary.model import PIVOT_LANGUAGE, Concept, Scheme
+from businessglossary.model import PIVOT_LANGUAGE, Concept, Scheme, concepts_of
 from businessglossary.pdf import styles as st
 from businessglossary.pdf.history import Change, HistoryRow, Release
 from businessglossary.pdf.markup import blocks, inline
@@ -39,7 +39,7 @@ GRID = TableStyle(
 
 def labels_of(schemes: tuple[Scheme, ...]) -> dict[str, str]:
     """Every term id's English label."""
-    return {c.id: c.pref_label[PIVOT_LANGUAGE] for s in schemes for c in s.concepts}
+    return {c.id: c.label() for c in concepts_of(schemes)}
 
 
 def _terms(schemes: tuple[Scheme, ...]) -> int:
@@ -141,7 +141,7 @@ def _status_line(concepts: Sequence[Concept]) -> str:
 
 def glance(schemes: tuple[Scheme, ...]) -> list[Flowable]:
     """Totals, then one card per scheme with its description and terms per status."""
-    concepts = [c for s in schemes for c in s.concepts]
+    concepts = concepts_of(schemes)
     tiles = [
         (str(len(concepts)), "terms"),
         (str(len(schemes)), "schemes"),
@@ -174,7 +174,7 @@ def changes(rel: Release, previous: Release | None, change: Change | None) -> li
         ]
     labels = labels_of(rel.schemes)
     scheme_of = {c.id: scheme_title(s) for s in rel.schemes for c in s.concepts}
-    added = [f'{inline(labels[i])} <font color="#555555">({inline(scheme_of[i])})</font>' for i in change.added]
+    added = [f'{inline(labels[i])} <font color="{st.MUTED_HEX}">({inline(scheme_of[i])})</font>' for i in change.added]
     removed = [escape(i) for i in change.removed]
     changed = [f"{inline(labels[i])}: {', '.join(fields)}" for i, fields in change.changed]
     return [
@@ -222,9 +222,9 @@ def history_table(rows: Sequence[HistoryRow]) -> list[Flowable]:
 
 
 def _term_card(c: Concept, labels: Mapping[str, str]) -> Flowable:
-    head = f"<b>{inline(c.pref_label[PIVOT_LANGUAGE])}</b>"
+    head = f"<b>{inline(c.label())}</b>"
     if "nl" in c.pref_label:
-        head += f' <font color="#555555">· {inline(c.pref_label["nl"])}</font>'
+        head += f' <font color="{st.MUTED_HEX}">· {inline(c.pref_label["nl"])}</font>'
     content: list[Flowable] = [Paragraph(head, st.term)]
     alts = [a for lang in sorted(c.alt_labels) for a in c.alt_labels[lang]]
     if alts:

@@ -11,7 +11,7 @@ import re
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape
 
-ACCENT_HEX = "#1f4e79"
+from businessglossary.pdf.styles import ACCENT_HEX
 
 _CODE = re.compile(r"`([^`]+)`")
 _LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")

@@ -7,6 +7,7 @@ attributes that SKOS has no slot for (an aggregate's states, its events, ...).
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Literal
 
@@ -19,6 +20,11 @@ PIVOT_LANGUAGE = "en"  # every concept must carry a label in this language
 
 Status = Literal["draft", "approved", "deprecated"]
 MatchType = Literal["exact", "close", "broad", "narrow", "related"]  # the SKOS mapping properties
+
+
+def in_language[T](by_lang: Mapping[str, T], lang: str) -> T:
+    """The value in ``lang``; else the English one; else the first. A missing or empty value falls through."""
+    return by_lang.get(lang) or by_lang.get(PIVOT_LANGUAGE) or next(iter(by_lang.values()))
 
 
 class Match(BaseModel):
@@ -58,6 +64,10 @@ class Concept(BaseModel):
     status: Status = "draft"
     owner: str | None = None
 
+    def label(self, lang: str = PIVOT_LANGUAGE) -> str:
+        """The preferred label in ``lang``, or the English one when it has none in ``lang``."""
+        return in_language(self.pref_label, lang)
+
 
 class Scheme(BaseModel):
     """A set of concepts from one source or domain."""
@@ -73,9 +83,19 @@ class Scheme(BaseModel):
     concepts: tuple[Concept, ...] = ()
 
 
+def concepts_of(schemes: Iterable[Scheme]) -> list[Concept]:
+    """Every concept of ``schemes``, in scheme order."""
+    return [c for s in schemes for c in s.concepts]
+
+
+def parse_scheme(text: str) -> Scheme:
+    """One scheme from its YAML text; ``yaml.YAMLError`` or pydantic's ``ValidationError`` if it does not load."""
+    return Scheme.model_validate(yaml.safe_load(text))
+
+
 def load_scheme(path: Path) -> Scheme:
     """Read one scheme file."""
-    return Scheme.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+    return parse_scheme(path.read_text(encoding="utf-8"))
 
 
 def load_glossary(directory: Path) -> tuple[Scheme, ...]:

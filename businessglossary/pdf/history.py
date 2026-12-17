@@ -9,10 +9,12 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
-from businessglossary.model import Concept, Scheme
+from businessglossary.model import Concept, Scheme, parse_scheme
 
 GLOSSARY_PATH = "businessglossary/glossary"
-FIELDS = ("pref_label", "alt_labels", "definition", "broader", "related", "status", "scheme")
+#: The concept fields a change is reported in, then "scheme" for a term that moved to another scheme.
+CONCEPT_FIELDS = ("pref_label", "alt_labels", "definition", "broader", "related", "status")
+FIELDS = (*CONCEPT_FIELDS, "scheme")
 
 
 class HistoryError(Exception):
@@ -73,7 +75,7 @@ def release(repo: Path, tag: str) -> Release:
     schemes = []
     for path in sorted(paths):
         try:
-            schemes.append(Scheme.model_validate(yaml.safe_load(_git(repo, "show", f"{commit}:{path}"))))
+            schemes.append(parse_scheme(_git(repo, "show", f"{commit}:{path}")))
         except (ValidationError, yaml.YAMLError) as e:
             raise HistoryError(f"{tag}: {path} does not load: {e}") from e
     return Release(tag=tag, date=date, commit=short, schemes=tuple(schemes))
@@ -93,8 +95,8 @@ def _by_id(schemes: tuple[Scheme, ...]) -> dict[str, tuple[str, Concept]]:
 
 def _fields(old: tuple[str, Concept], new: tuple[str, Concept]) -> tuple[str, ...]:
     (old_scheme, a), (new_scheme, b) = old, new
-    out = [f for f in FIELDS[:-1] if getattr(a, f) != getattr(b, f)]
-    return (*out, "scheme") if old_scheme != new_scheme else tuple(out)
+    fields = tuple(f for f in CONCEPT_FIELDS if getattr(a, f) != getattr(b, f))
+    return (*fields, "scheme") if old_scheme != new_scheme else fields
 
 
 def diff(old: tuple[Scheme, ...], new: tuple[Scheme, ...]) -> Change:

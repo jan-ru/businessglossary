@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from businessglossary.model import Concept, Scheme
+from businessglossary.model import Concept, Scheme, concepts_of
 
 BASE_IRI = "https://jan-ru.github.io/businessglossary/"
 SKOS_CONTEXT = {
@@ -53,8 +53,7 @@ def inverse_links(concepts: list[Concept]) -> tuple[dict[str, list[str]], dict[s
 
 def to_json(schemes: tuple[Scheme, ...]) -> dict[str, Any]:
     """The plain JSON export, with ``narrower`` and symmetric ``related`` filled in."""
-    concepts = [c for s in schemes for c in s.concepts]
-    narrower, related = _narrower(concepts), _related(concepts)
+    narrower, related = inverse_links(concepts_of(schemes))
     return {
         "schemes": [
             {"id": s.id, "title": s.title, "description": s.description, "imported_from": s.imported_from}
@@ -110,7 +109,7 @@ def _concept_node(c: Concept, scheme: Scheme, related: list[str]) -> dict[str, A
 
 def to_jsonld(schemes: tuple[Scheme, ...]) -> dict[str, Any]:
     """The glossary as SKOS in JSON-LD."""
-    related = _related([c for s in schemes for c in s.concepts])
+    _, related = inverse_links(concepts_of(schemes))
     graph: list[dict[str, Any]] = []
     for s in schemes:
         graph.append(
