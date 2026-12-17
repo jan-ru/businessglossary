@@ -112,7 +112,7 @@ To build the PDF locally, from a checkout with its tags:
     license: Apache-2.0       # SPDX id; with version, required when verbatim
     verbatim: true            # the definition is copied word-for-word; exports credit it
   properties: {states: [...], events: [...]}   # domain attributes SKOS has no slot for
-  status: draft               # draft | approved | deprecated (approved needs an owner)
+  status: draft               # draft | approved | deprecated (approved needs an owner; deprecated retires a released id, never delete it)
   owner: ...
 ```
 

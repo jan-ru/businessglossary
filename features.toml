@@ -19,6 +19,7 @@ code = [
   "tests/__init__.py",
   "tests/conftest.py",
   "tests/test_glossary.py",
+  "tests/test_stable_ids.py",
 ]
 
 [[feature]]
