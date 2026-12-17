@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-09
 - **Status:** implemented and in use; finance-tools reads its glossary pages from a pinned release of this package
-  (finance-tools ADR-128, as the README says). The packaged glossary holds 113 terms in 4 schemes, every one of them
+  (finance-tools ADR-128, as the README says). The packaged glossary holds 146 terms in 4 schemes, every one of them
   `draft`, with no owner and no external-vocabulary match. Describes the code at `e87b6e6`
 - **Decision records:** none in this repository. `validate.py` cites finance-tools ADR-127 section 4 and ADR-129
   section 3 for the shared-label rule; the README's "Term shape" and "Seeded content" sections record the rest
@@ -75,10 +75,10 @@ Scheme ids are not checked for uniqueness, and `group`, `sources` and `propertie
 
 | File | Scheme | Terms | Default language |
 |---|---|---|---|
-| `accounting-planning.yaml` | Accounting and Planning (Dutch GAAP and RGS) | 53 | `nl` |
-| `governance.yaml` | Governance (the a-bos event model) | 11 | `en` |
+| `accounting-planning.yaml` | Accounting and Planning (Dutch GAAP and RGS) | 59 | `nl` |
+| `governance.yaml` | Governance (the a-bos event model) | 33 | `en` |
 | `investment.yaml` | Investment | 3 | `en` |
-| `repository.yaml` | finance-tools repository vocabulary | 46 | `en` |
+| `repository.yaml` | finance-tools repository vocabulary | 51 | `en` |
 
 All three schemes but `investment` carry `imported_from`; `investment` was split out of `governance` on 2026-12-06.
 
