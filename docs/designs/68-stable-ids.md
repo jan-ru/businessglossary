@@ -2,7 +2,7 @@
 
 - **Issue:** jan-ru/businessglossary#68, from finance-tools ADR-141 section 5 (and ADR-128 sections 4 and 5).
 - **Class:** Architectural. Working document: removed by the build PR before it merges.
-- **Status:** proposed 2026-12-17.
+- **Status:** approved 2026-12-17.
 
 ## Why
 
@@ -60,8 +60,9 @@ git when run in a checkout (a pure function would depend on where it runs).
 3. A deprecated concept counts as present.
 4. Without `released`, `validate` returns what it returned before (the real glossary stays valid).
 5. Against the real repository's last tag, the packaged glossary has no missing id.
-6. In the `glossary_repo` fixture (its v0.2.0 drops `y` and `w` from v0.1.0), the same comparison reports
-   both ids.
+6. In the `glossary_repo` fixture (its v0.2.0 drops `y` and moves `w` to scheme `b`), comparing v0.2.0 with
+   v0.1.0's ids reports `y` only.
+7. The last tag is the highest version, and a repository with no `v*` tag fails, never skips.
 
 ## Delivery
 
