@@ -8,13 +8,14 @@ from __future__ import annotations
 
 import re
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 
 from businessglossary.model import LANG_PATTERN, PIVOT_LANGUAGE, Concept, Scheme, concepts_of
 
 
-def _duplicate_ids(concepts: list[Concept]) -> list[str]:
-    counts = Counter(c.id for c in concepts)
-    return [f"duplicate id: {i} ({n} times)" for i, n in counts.items() if n > 1]
+def _duplicates(what: str, ids: Iterable[str]) -> list[str]:
+    """One problem per id used more than once: ``duplicate <what>: x (2 times)``."""
+    return [f"duplicate {what}: {i} ({n} times)" for i, n in Counter(ids).items() if n > 1]
 
 
 def _label_problems(concept: Concept) -> list[str]:
@@ -100,7 +101,7 @@ def validate(schemes: tuple[Scheme, ...]) -> list[str]:
     """Every problem found across ``schemes``."""
     concepts = concepts_of(schemes)
     ids = {c.id for c in concepts}
-    problems = _duplicate_ids(concepts)
+    problems = _duplicates("scheme id", (s.id for s in schemes)) + _duplicates("id", (c.id for c in concepts))
     for concept in concepts:
         problems += _label_problems(concept)
         problems += _link_problems(concept, ids)

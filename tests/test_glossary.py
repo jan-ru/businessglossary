@@ -177,12 +177,13 @@ def test_a_bad_language_tag_or_a_blank_preferred_label_is_reported():
     assert validate(scheme(concept("a", pref_label={"en": "A", "nl": "A"}))) == []
 
 
-def test_two_schemes_with_the_same_id_are_not_reported():
+def test_a_scheme_id_used_twice_is_reported():
     schemes = (
         Scheme(id="s", title={"en": "S"}, concepts=(concept("a"),)),
-        Scheme(id="s", title={"en": "T"}, concepts=(concept("b"),)),
+        Scheme(id="t", title={"en": "T"}, concepts=(concept("b"),)),
+        Scheme(id="s", title={"en": "U"}, concepts=(concept("c"),)),
     )
-    assert validate(schemes) == []
+    assert validate(schemes) == ["duplicate scheme id: s (2 times)"]
 
 
 def test_other_is_placed_where_the_first_ungrouped_term_is():

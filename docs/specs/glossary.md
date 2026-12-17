@@ -52,7 +52,8 @@ refuses it ([exports](exports.md)). A file that does not load raises.
 
 `validate(schemes)` returns, in this order:
 
-1. ids used by more than one concept, across all schemes (`duplicate id: x (2 times)`);
+1. ids used by more than one scheme (`duplicate scheme id: s (2 times)`), then ids used by more than one concept,
+   across all schemes (`duplicate id: x (2 times)`);
 2. per concept: a language tag that is not two lowercase letters (in `pref_label` or `alt_labels`; the model checks
    only the scheme's language fields), no `en` preferred label, a preferred label that is blank, and an `approved`
    concept without an `owner`;
@@ -63,7 +64,7 @@ refuses it ([exports](exports.md)). A file that does not load raises.
    is not shared;
 6. every concept from which `broader` leads back to itself (one line per concept on the cycle).
 
-Scheme ids are not checked for uniqueness, and `group`, `sources` and `properties` are not checked at all.
+`group`, `sources` and `properties` are not checked at all.
 
 ## Lookup (`lookup.py`, re-exported by `businessglossary`)
 
@@ -103,12 +104,10 @@ All three schemes but `investment` carry `imported_from`; `investment` was split
 - `label` gives the label in the asked language and falls back to English; `concept` raises `KeyError` for an
   unknown id: `tests/test_glossary.py::test_lookup`
 - `import businessglossary` and `load()` do not import reportlab: `tests/test_pdf_markup.py::test_core_import_does_not_load_reportlab`
-- Two schemes with the same id are not reported: `tests/test_glossary.py::test_two_schemes_with_the_same_id_are_not_reported`
+- A scheme id used by two schemes is reported: `tests/test_glossary.py::test_a_scheme_id_used_twice_is_reported`
 
 ## Known gaps (as found on 2026-12-09)
 
-- **Scheme ids are not checked for uniqueness.** Reproduced with a throwaway call: two schemes both with id `s`
-  validate with no problems. The exports would then emit two schemes with one IRI.
 - **Nothing in the packaged glossary uses the workflow fields.** Every term is `draft` with no owner, and no term has
   a `matches` entry, so the owner and verbatim rules and the match exports are exercised only by tests.
 - **`load()` does not validate.** A consumer reading the packaged glossary relies on CI having run `validate`; the
