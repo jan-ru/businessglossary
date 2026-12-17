@@ -26,6 +26,7 @@ jobs:
       - run: uv run ruff check
       - run: uv run ruff format --check
       - run: uv run ty check
+      - run: uv run deptry . # every dependency declared and used (#50)
       - run: uv run pytest
 
   # Every tracked file owned by a feature in features.toml, and every spec statement citing a test that exists

@@ -24,7 +24,7 @@ def test_the_package_needs_python_3_14_or_later():
     assert project["requires-python"] == ">=3.14"
 
 
-def test_ci_runs_ruff_ruff_format_ty_and_pytest_on_python_3_14_and_3_15_with_the_locked_dependencies():
+def test_ci_runs_ruff_ruff_format_ty_deptry_and_pytest_on_python_3_14_and_3_15_with_the_locked_dependencies():
     ci = workflow("main.yml")
     assert set(ci["on"]) == {"push", "pull_request"}
     test = ci["jobs"]["test"]
@@ -34,6 +34,7 @@ def test_ci_runs_ruff_ruff_format_ty_and_pytest_on_python_3_14_and_3_15_with_the
         "uv run ruff check",
         "uv run ruff format --check",
         "uv run ty check",
+        "uv run deptry .",
         "uv run pytest",
     ]
 
@@ -86,3 +87,15 @@ def test_the_metrics_job_keeps_running_after_a_failed_gate_scorecard_run_or_secr
         assert gates_start < measure.index(gate) < gates_end, gate
     for gate in ('"ruff check=$ruff_check"', '"ruff format=$ruff_format"', '"ty=$ty"', '"pytest=$pytest"'):
         assert f"--gate {gate}" in measure
+
+
+def test_the_metrics_job_reports_deptry_as_a_gate_only_for_a_tag_that_has_it():
+    metrics = workflow("release-assets.yml")["jobs"]["metrics"]
+    measure = next(s for s in metrics["steps"] if s.get("name") == "Measure the code at the tag")["run"]
+    gates_start, gates_end = measure.index("set +e"), measure.index("set -e")
+    # A tag from before deptry was added has no deptry in its lockfile: the gate is left out, not failed.
+    check = measure.index("if uv run --no-sync deptry --version")
+    assert (
+        gates_start < check < measure.index('uv run --no-sync deptry .; deptry_gate=(--gate "deptry=$?")') < gates_end
+    )
+    assert '"${deptry_gate[@]}"' in measure

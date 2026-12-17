@@ -37,16 +37,18 @@ tested and scanned for secrets, and whose every published release gets its PDF, 
 ## The package (`pyproject.toml`)
 
 `businessglossary` 0.1.3, Apache-2.0, built with hatchling. Runtime dependencies pydantic ≥2.14.4 and PyYAML ≥6.0.4;
-the `pdf` extra adds reportlab ≥4. The dev group: the package's own `pdf` extra (for reportlab), jsonschema, pytest
-≥9.2, ruff ≥0.17, ty ≥1.2.0. pytest reads `tests/`; ruff's line length is 120. The version is read at run time from
-the installed metadata ([glossary](glossary.md)).
+the `pdf` extra adds reportlab ≥4. The dev group: the package's own `pdf` extra (for reportlab), deptry 0.25.1
+(pinned, as in finance-tools), jsonschema, pytest ≥9.2, ruff ≥0.17, ty ≥1.2.0. pytest reads `tests/`; ruff's line
+length is 120. The version is read at run time from the installed metadata ([glossary](glossary.md)).
 
 ## CI (`main.yml`)
 
 On pushes to `main` and on every pull request, with `contents: read`:
 
 - **`test`**, for Python 3.14 and 3.15: a full-history checkout with tags (the PDF tests read the release tags),
-  `uv sync --locked`, `ruff check`, `ruff format --check`, `ty check`, `pytest`.
+  `uv sync --locked`, `ruff check`, `ruff format --check`, `ty check`, `deptry .`, `pytest`. deptry fails on a
+  dependency that is declared but not imported, or imported but not declared; it scans the package and `scripts/`
+  (its default excludes `tests/`) and has no exceptions configured, because its first run found nothing.
 - **`features`**: control-tower's released action (its ADR-0038), pinned by commit, which runs its `features.py` on
   Python 3.14 with `--root .`; the statements marked `untested` are a ratchet held in `features.toml` (none today).
 - **`secrets`**, pull requests only: the shared gitleaks action over the pull request's commits, base to head, with
@@ -73,7 +75,7 @@ Weekly, on Mondays, for GitHub Actions and for uv.
 
 - The package needs Python 3.14 or later: `tests/test_workflows.py::test_the_package_needs_python_3_14_or_later`
 - `import businessglossary` works without the `pdf` extra's reportlab: `tests/test_pdf_markup.py::test_core_import_does_not_load_reportlab`
-- CI runs ruff, ruff format, ty and pytest on Python 3.14 and 3.15 with the locked dependencies: `tests/test_workflows.py::test_ci_runs_ruff_ruff_format_ty_and_pytest_on_python_3_14_and_3_15_with_the_locked_dependencies`
+- CI runs ruff, ruff format, ty, deptry and pytest on Python 3.14 and 3.15 with the locked dependencies: `tests/test_workflows.py::test_ci_runs_ruff_ruff_format_ty_deptry_and_pytest_on_python_3_14_and_3_15_with_the_locked_dependencies`
 - CI fails when a tracked file belongs to no feature or a spec cites a test that does not exist: `tests/test_workflows.py::test_ci_checks_that_every_file_belongs_to_a_feature_and_every_citation_exists`
 - Every pull request's commits are scanned for secrets: `tests/test_workflows.py::test_every_pull_request_s_commits_are_scanned_for_secrets`
 - A published release gets its PDF, `metrics.json` and `sbom.cdx.json` attached: `tests/test_workflows.py::test_a_published_release_gets_its_pdf_metrics_and_sbom_attached`

@@ -33,6 +33,7 @@ uv run python -m businessglossary export --format markdown --scheme governance -
 uv run pytest
 uv run ruff check && uv run ruff format --check
 uv run ty check
+uv run deptry .                           # every dependency declared and used
 ```
 
 Python 3.14 is the floor (`requires-python`); `.python-version` pins 3.15, so a plain `uv sync`
@@ -42,7 +43,8 @@ uses 3.15 locally.
 
 `.github/workflows/main.yml` runs on every pull request and on `main`:
 
-- `test`: `uv sync --locked`, ruff (check and format), ty and pytest, on Python 3.14 and 3.15.
+- `test`: `uv sync --locked`, ruff (check and format), ty, deptry (no unused or undeclared dependencies) and
+  pytest, on Python 3.14 and 3.15.
 - `features`: [jan-ru/control-tower](https://github.com/jan-ru/control-tower)'s `features.py`
   checks that `features.toml` owns every tracked file and that every spec statement cites a test
   that exists. See [CONTRIBUTING.md](CONTRIBUTING.md) to run it locally.
