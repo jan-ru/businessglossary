@@ -31,7 +31,8 @@ in instead of keeping their own copy, and that is checked for consistency before
 - **Released ids are stable.** Other repositories link to concept ids (finance-tools ADR-141), so an id in a
   release is never removed or renamed: a retired concept stays, marked `deprecated` (its definition can name the
   concept that replaces it), and a rename is a new concept plus the old one deprecated. `validate()` checks the ids
-  it is given; a test gives it the last release tag's.
+  it is given; a test gives it the ids of the last tag in HEAD's history. A clone without the tags fails that test rather
+  than skipping it: run `git fetch --tags`.
 - **A label two concepts share is allowed only when each lists the other in `related`**, so that reusing another
   context's word is acknowledged in both entries.
 
@@ -101,10 +102,12 @@ All three schemes but `investment` carry `imported_from`; `investment` was split
   `tests/test_glossary.py::test_a_deprecated_concept_is_present`,
   `tests/test_glossary.py::test_missing_released_ids_follow_the_duplicates_and_precede_the_concepts`
 - No id of the last `v*` tag is missing from the packaged glossary; a dropped id is found and a moved one is not;
-  the last tag is the highest version, and a checkout without tags fails rather than skips:
+  the last release is the last `v*` tag in HEAD's history, so a checkout behind a newer tag compares with its own,
+  and a checkout without tags fails rather than skips:
   `tests/test_stable_ids.py::test_no_id_of_the_last_release_is_missing`,
   `tests/test_stable_ids.py::test_a_dropped_id_is_reported_and_a_moved_one_is_not`,
-  `tests/test_stable_ids.py::test_the_last_release_is_the_highest_tag`,
+  `tests/test_stable_ids.py::test_the_last_release_is_the_last_tag_in_heads_history`,
+  `tests/test_stable_ids.py::test_a_checkout_behind_a_newer_tag_compares_with_its_own_last_tag`,
   `tests/test_stable_ids.py::test_a_repository_without_tags_fails_rather_than_skips`
 - A label two concepts share, compared without case, is reported unless each lists the other in `related`; one
   direction is not enough: `tests/test_glossary.py::test_shared_label_needs_both_related_links`

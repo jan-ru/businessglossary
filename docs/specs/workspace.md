@@ -45,7 +45,7 @@ length is 120. The version is read at run time from the installed metadata ([glo
 
 On pushes to `main` and on every pull request, with `contents: read`:
 
-- **`test`**, for Python 3.14 and 3.15: a full-history checkout with tags (the PDF tests read the release tags),
+- **`test`**, for Python 3.14 and 3.15: a full-history checkout with tags (the PDF tests read the release tags, and so does the stable-ids test, `tests/test_stable_ids.py`, so `fetch-tags: true` must stay),
   `uv sync --locked`, `ruff check`, `ruff format --check`, `ty check`, `deptry .`, `pytest`. deptry fails on a
   dependency that is declared but not imported, or imported but not declared; it scans the package and `scripts/`
   (its default excludes `tests/`) and has no exceptions configured, because its first run found nothing.
