@@ -2,8 +2,8 @@
 
 - **Date:** 2026-12-09
 - **Status:** implemented. finance-tools renders its glossary pages with the Markdown export (finance-tools ADR-128);
-  the JSON export's docstring names finance-tools and my-svelte-app as its readers. The `validate` and `export`
-  commands have no tests. Describes the code at `e87b6e6`
+  the JSON export's docstring names finance-tools and my-svelte-app as its readers. Describes the code at `e87b6e6`,
+  and the command line's loading as changed for issue #56
 - **Decision records:** none in this repository; the README's "Use" section documents the commands
 - **Code:** [`export.py`](../../businessglossary/export.py), [`markdown.py`](../../businessglossary/markdown.py),
   [`__main__.py`](../../businessglossary/__main__.py)
@@ -25,6 +25,9 @@ semantic tooling SKOS, and documentation sites a Markdown page per scheme that t
   CI and fail on any difference. The other schemes are passed in only to resolve links.
 - **The command line validates first.** `validate` and `export` load the glossary, run `validate()`, and stop with
   exit code 1 and the problems on stderr if there are any; nothing is exported from an invalid glossary.
+- **A glossary that cannot be read is a problem, not a traceback and not an empty glossary.** Unlike the library's
+  `load_glossary`, the command line refuses a `--dir` that is missing or holds no `*.yaml` file, and reports every
+  schema error in every file, one line each, the same way as the consistency checks.
 
 ## Plain JSON (`to_json`)
 
@@ -65,7 +68,12 @@ another scheme is plain text naming that scheme.
 
 ## The command line (`python -m businessglossary`)
 
-- `--dir DIR`: the folder of scheme YAML files; default the packaged glossary.
+- `--dir DIR`: the folder of scheme YAML files; default the packaged glossary. Before anything else, `validate` and
+  `export` read every file in it, and stop with exit 1 and one line per problem on stderr when `DIR` is not a
+  directory (`DIR: not a directory`), holds no `*.yaml` file (`DIR: no *.yaml scheme files`), or has files that are
+  not YAML (`FILE: not valid YAML: ...`) or that the model refuses (`FILE: field.path: message`, or `FILE: message`
+  for the file as a whole). A glossary that did not load is not checked for consistency, since a file left out would
+  make links into it look dangling.
 - `validate`: prints `ok: N concepts in M schemes`, exit 0; or the problems on stderr, exit 1.
 - `export [--format json|jsonld|markdown] [--scheme ID] [--no-title] [--out FILE]`: JSON is the default. `--scheme`
   is required with `markdown` and refused without it; `--no-title` is refused without `markdown`; an unknown scheme
@@ -94,11 +102,13 @@ another scheme is plain text naming that scheme.
 - `export` refuses `--scheme` without `--format markdown`, `markdown` without `--scheme`, and `--no-title` without
   `markdown`: `tests/test_cli.py::test_export_refuses_a_scheme_without_markdown_markdown_without_a_scheme_and_no_title_without_markdown`
 - `export --out` writes the file, creating its folder: `tests/test_cli.py::test_export_out_writes_the_file_creating_its_folder`
+- `validate` and `export` refuse a `--dir` that does not exist or holds no `*.yaml` file, with exit code 1 and the
+  reason on stderr: `tests/test_cli.py::test_validate_and_export_refuse_a_dir_that_is_missing_or_has_no_schemes`
+- `validate` and `export` report every schema error in every file, one line each, with exit code 1 and no traceback,
+  and do not run the consistency checks on a glossary that did not load: `tests/test_cli.py::test_validate_and_export_report_every_schema_error_in_every_file_as_a_problem`
 
 ## Known gaps (as found on 2026-12-09)
 
-- **The `validate` and `export` commands have no tests**; only `pdf` does ([release PDF](release-pdf.md)). The
-  argument checks above were confirmed by running the command, not by a test.
 - **Markdown is deterministic for one installed version only**: the generator comment carries `__version__`, so every
   release changes every generated page, even when no term changed.
 - **The exporters trust their input.** `to_json`, `to_jsonld` and `to_markdown` do not validate; given a dangling

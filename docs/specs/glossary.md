@@ -45,7 +45,8 @@ All three classes are frozen and refuse unknown keys (`extra="forbid"`).
   `license` (SPDX) are optional; `verbatim` says the definition is copied word for word from this term.
 
 `load_glossary(directory)` reads every `*.yaml` in the directory, sorted by file name, through `yaml.safe_load` and
-`Scheme.model_validate`. A directory with no YAML files gives no schemes, which is valid.
+`Scheme.model_validate`. A directory with no YAML files gives no schemes, which is valid here; the command line
+refuses it ([exports](exports.md)). A file that does not load raises.
 
 ## Validation (`validate.py`)
 
