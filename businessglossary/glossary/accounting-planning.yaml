@@ -249,6 +249,22 @@ concepts:
     that includes the full trial balance plus transactions. Parsed by `XAFProcessor` (`core/*`). Also
     imported from CSV / Excel via `TrialBalanceImporter`.
   group: Trial balance & source data
+- id: grootboekrekening
+  pref_label:
+    nl: Grootboekrekening
+    en: General ledger account
+  definition: One account in an entity's own chart of accounts, identified by its account code
+    (`CodeGrootboekrekening` in an XAF auditfile, `account_code` in the data models). Every booking
+    lands on one account; a trial balance holds one row per account. Mapped per engagement to RGS.
+  alt_labels:
+    en:
+    - Ledger account
+    - GL account
+  group: Trial balance & source data
+  related:
+  - mapping-account-rgs
+  - proef-en-saldibalans
+  - rgs
 - id: beginsaldo-eindsaldo
   pref_label:
     nl: Beginsaldo / eindsaldo
