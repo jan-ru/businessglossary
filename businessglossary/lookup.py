@@ -14,7 +14,7 @@ from __future__ import annotations
 from functools import cache
 from pathlib import Path
 
-from businessglossary.model import PIVOT_LANGUAGE, Concept, Scheme, load_glossary
+from businessglossary.model import PIVOT_LANGUAGE, Concept, Scheme, concepts_of, load_glossary
 
 DATA_DIR = Path(__file__).resolve().parent / "glossary"
 
@@ -27,7 +27,7 @@ def load() -> tuple[Scheme, ...]:
 
 @cache
 def _index() -> dict[str, Concept]:
-    return {c.id: c for s in load() for c in s.concepts}
+    return {c.id: c for c in concepts_of(load())}
 
 
 def concept(concept_id: str) -> Concept:
@@ -40,5 +40,4 @@ def concept(concept_id: str) -> Concept:
 
 def label(concept_id: str, lang: str = PIVOT_LANGUAGE) -> str:
     """The concept's preferred label in ``lang``, or in English if it has none in ``lang``."""
-    pref = concept(concept_id).pref_label
-    return pref.get(lang, pref[PIVOT_LANGUAGE])
+    return concept(concept_id).label(lang)

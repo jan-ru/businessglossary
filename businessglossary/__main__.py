@@ -36,7 +36,7 @@ def _parser() -> argparse.ArgumentParser:
     pdf = sub.add_parser("pdf", help="write the release PDF for a tag (needs businessglossary[pdf])")
     pdf.add_argument("--release", required=True, help="the release tag, e.g. v0.1.3")
     pdf.add_argument("--out", type=Path, help="output file (default: businessglossary-<tag>.pdf)")
-    pdf.add_argument("--repo", type=Path, default=Path("."), help="the git checkout to read the tags from")
+    pdf.add_argument("--repo", type=Path, default=Path(), help="the git checkout to read the tags from")
     return parser
 
 

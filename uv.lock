@@ -36,9 +36,9 @@ pdf = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "businessglossary", extra = ["pdf"] },
     { name = "jsonschema" },
     { name = "pytest" },
-    { name = "reportlab" },
     { name = "ruff" },
     { name = "ty" },
 ]
@@ -53,9 +53,9 @@ provides-extras = ["pdf"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "businessglossary", extras = ["pdf"] },
     { name = "jsonschema", specifier = ">=4" },
     { name = "pytest", specifier = ">=9.2" },
-    { name = "reportlab", specifier = ">=4" },
     { name = "ruff", specifier = ">=0.17" },
     { name = "ty", specifier = ">=1.2.0" },
 ]

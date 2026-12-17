@@ -37,9 +37,9 @@ tested and scanned for secrets, and whose every published release gets its PDF, 
 ## The package (`pyproject.toml`)
 
 `businessglossary` 0.1.3, Apache-2.0, built with hatchling. Runtime dependencies pydantic ≥2.14.4 and PyYAML ≥6.0.4;
-the `pdf` extra adds reportlab ≥4. The dev group: jsonschema, pytest ≥9.2, reportlab, ruff ≥0.17, ty ≥1.2.0. pytest
-reads `tests/`; ruff's line length is 120. The version is read at run time from the installed metadata
-([glossary](glossary.md)).
+the `pdf` extra adds reportlab ≥4. The dev group: the package's own `pdf` extra (for reportlab), jsonschema, pytest
+≥9.2, ruff ≥0.17, ty ≥1.2.0. pytest reads `tests/`; ruff's line length is 120. The version is read at run time from
+the installed metadata ([glossary](glossary.md)).
 
 ## CI (`main.yml`)
 

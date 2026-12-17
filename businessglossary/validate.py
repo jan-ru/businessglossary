@@ -9,11 +9,7 @@ from __future__ import annotations
 import re
 from collections import Counter, defaultdict
 
-from businessglossary.model import LANG_PATTERN, PIVOT_LANGUAGE, Concept, Scheme
-
-
-def _all_concepts(schemes: tuple[Scheme, ...]) -> list[Concept]:
-    return [c for s in schemes for c in s.concepts]
+from businessglossary.model import LANG_PATTERN, PIVOT_LANGUAGE, Concept, Scheme, concepts_of
 
 
 def _duplicate_ids(concepts: list[Concept]) -> list[str]:
@@ -102,7 +98,7 @@ def _broader_cycles(concepts: list[Concept]) -> list[str]:
 
 def validate(schemes: tuple[Scheme, ...]) -> list[str]:
     """Every problem found across ``schemes``."""
-    concepts = _all_concepts(schemes)
+    concepts = concepts_of(schemes)
     ids = {c.id for c in concepts}
     problems = _duplicate_ids(concepts)
     for concept in concepts:

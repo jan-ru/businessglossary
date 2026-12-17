@@ -8,15 +8,9 @@ plain text naming that scheme. Definitions are Markdown already and are written 
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-
 from businessglossary import __version__
 from businessglossary.export import inverse_links
-from businessglossary.model import PIVOT_LANGUAGE, Concept, Match, Scheme
-
-
-def _pick(by_lang: Mapping[str, str], lang: str) -> str:
-    return by_lang.get(lang) or by_lang.get(PIVOT_LANGUAGE) or next(iter(by_lang.values()))
+from businessglossary.model import Concept, Match, Scheme, concepts_of, in_language
 
 
 def _humanize(key: str) -> str:
@@ -42,14 +36,14 @@ def to_markdown(schemes: tuple[Scheme, ...], scheme_id: str, *, title: bool = Tr
     scheme = by_id[scheme_id]
     lang = scheme.default_language
     home = {c.id: s for s in schemes for c in s.concepts}
-    concepts = {c.id: c for s in schemes for c in s.concepts}
+    concepts = {c.id: c for c in concepts_of(schemes)}
     narrower, related = inverse_links([*concepts.values()])
 
     def ref(target: str) -> str:
-        text = _pick(concepts[target].pref_label, lang)
+        text = concepts[target].label(lang)
         if home[target].id == scheme_id:
             return f"[{text}](#{target})"
-        return f"{text} ({_pick(home[target].title, lang)})"
+        return f"{text} ({in_language(home[target].title, lang)})"
 
     groups: dict[str | None, list[Concept]] = {}
     for c in scheme.concepts:
@@ -58,7 +52,7 @@ def to_markdown(schemes: tuple[Scheme, ...], scheme_id: str, *, title: bool = Tr
     term_heading = "###" if grouped else "##"
 
     def block(c: Concept) -> list[str]:
-        lines = [f'<a id="{c.id}"></a>', "", f"{term_heading} {_pick(c.pref_label, lang)}", ""]
+        lines = [f'<a id="{c.id}"></a>', "", f"{term_heading} {c.label(lang)}", ""]
         others = [f"{code}: {text}" for code, text in sorted(c.pref_label.items()) if code != lang]
         if others:
             lines += ["*" + "; ".join(others) + "*", ""]
@@ -88,7 +82,7 @@ def to_markdown(schemes: tuple[Scheme, ...], scheme_id: str, *, title: bool = Tr
     )
     out = [header, ""]
     if title:
-        out += [f"# {_pick(scheme.title, lang)}", ""]
+        out += [f"# {in_language(scheme.title, lang)}", ""]
         if scheme.description:
             out += [scheme.description, ""]
     for group, members in groups.items():

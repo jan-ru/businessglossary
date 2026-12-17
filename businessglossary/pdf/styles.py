@@ -3,16 +3,24 @@
 from __future__ import annotations
 
 from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 
-ACCENT = colors.HexColor("#1f4e79")
-MUTED = colors.HexColor("#555555")
+#: As hex, for colours inside paragraph markup (``<font color>``, ``<link color>``).
+ACCENT_HEX = "#1f4e79"
+MUTED_HEX = "#555555"
+
+ACCENT = colors.HexColor(ACCENT_HEX)
+MUTED = colors.HexColor(MUTED_HEX)
 TINT = colors.HexColor("#f2f6fa")
 RULE = colors.HexColor("#cccccc")
 
-#: The frame's inner width: A4 less two 15 mm margins and two 6 pt frame paddings.
-WIDTH = 210 * mm - 2 * 15 * mm - 2 * 6
+MARGIN_SIDE, MARGIN_TOP, MARGIN_BOTTOM = 15 * mm, 14 * mm, 16 * mm
+FRAME_PADDING = 6  # reportlab's default, in points, on each side of the frame
+
+#: The frame's inner width: A4 less the two side margins and the two frame paddings.
+WIDTH = A4[0] - 2 * MARGIN_SIDE - 2 * FRAME_PADDING
 
 title = ParagraphStyle("t", fontName="Helvetica-Bold", fontSize=18, leading=22, textColor=ACCENT)
 sub = ParagraphStyle("s", fontName="Helvetica", fontSize=8.5, leading=11, textColor=MUTED)

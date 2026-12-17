@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import io
-import os
 from collections.abc import Callable, Mapping
 from pathlib import Path
 
@@ -17,7 +16,7 @@ from businessglossary.pdf.markup import inline
 __all__ = ["build"]
 
 
-def build(release: str, out: Path, repo: Path = Path(".")) -> Path:
+def build(release: str, out: Path, repo: Path = Path()) -> Path:
     """Write the PDF for ``release`` (a ``v*`` tag in ``repo``) to ``out``.
 
     It renders twice: the first pass finds the page each section starts on, the second
@@ -73,7 +72,7 @@ def build(release: str, out: Path, repo: Path = Path(".")) -> Path:
         second = write_pdf(story(first), tmp, **meta)
         if second != first:
             raise RuntimeError(f"the contents moved a section: {first} then {second}")
-        os.replace(tmp, out)
+        tmp.replace(out)
     finally:
         tmp.unlink(missing_ok=True)
     return out

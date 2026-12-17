@@ -13,9 +13,7 @@ from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 from reportlab.platypus import Flowable, SimpleDocTemplate
 
-from businessglossary.pdf.styles import ACCENT, MUTED, RULE
-
-MARGIN_SIDE, MARGIN_TOP, MARGIN_BOTTOM = 15 * mm, 14 * mm, 16 * mm
+from businessglossary.pdf.styles import ACCENT, MARGIN_BOTTOM, MARGIN_SIDE, MARGIN_TOP, MUTED, RULE
 
 
 class Anchor(Flowable):
