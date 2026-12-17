@@ -25,6 +25,8 @@ def ids_at(repo: Path, tag: str) -> frozenset[str]:
 
 def reachable_tags(repo: Path) -> list[str]:
     """The ``v*`` tags reachable from HEAD, oldest version first."""
+    if subprocess.run(["git", "rev-parse", "-q", "--verify", "HEAD"], cwd=repo, capture_output=True).returncode:
+        return []  # no commit yet, so no tag can be reachable
     out = subprocess.run(
         ["git", "tag", "--merged", "HEAD", "--list", "v*", "--sort=v:refname"],
         cwd=repo,
