@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: jan-ru/control-tower@693b80b9b1d9e585c8e9dbb5134013545bed198c # 2026.12.16
+      - uses: jan-ru/control-tower@65c4bdb5f2d499a9ead6247d5328d05f77a9584c # 2026.12.18
 
   # No secrets in a pull request's own commits (jan-ru/control-tower ADR-0011), with the shared action
   # (jan-ru/.github ADR-0002) and .gitleaks.toml. Pull requests only: a push to main carries commits
