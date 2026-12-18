@@ -30,7 +30,7 @@ tested and scanned for secrets, and whose every published release gets its PDF, 
 - **Least privilege.** CI's token is read-only; the release workflow grants nothing by default and each job asks for
   what it needs. Inputs reach shells through `env`.
 - **Shared actions pinned by full commit**: gitleaks and Scorecard from jan-ru/.github at `41584c33` (its tag
-  2026.12.08); the feature check, jan-ru/control-tower's action, at `693b80b9` (its tag 2026.12.16).
+  2026.12.08); the feature check, jan-ru/control-tower's action, at `65c4bdb5` (its release 2026.12.18).
 - **Every tracked file belongs to a feature** in `features.toml` (control-tower ADR-0016), and every spec statement
   cites tests that exist or says `untested`.
 
