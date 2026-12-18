@@ -27,6 +27,33 @@ def test_duplicate_id():
     assert any("duplicate id: a" in p for p in validate(scheme(concept("a"), concept("a"))))
 
 
+MISSING = "released id {!r} is missing: keep it and mark it deprecated"
+
+
+def test_a_released_id_that_no_concept_has_is_reported():
+    assert validate(scheme(concept("a")), released=frozenset({"a", "c", "b"})) == [
+        MISSING.format("b"),
+        MISSING.format("c"),
+    ]
+
+
+def test_a_released_id_that_moved_to_another_scheme_is_present():
+    moved = (
+        Scheme(id="s", title={"en": "S"}, concepts=(concept("a"),)),
+        Scheme(id="t", title={"en": "T"}, concepts=(concept("b"),)),
+    )
+    assert validate(moved, released=frozenset({"a", "b"})) == []
+
+
+def test_a_deprecated_concept_is_present():
+    assert validate(scheme(concept("a", status="deprecated")), released=frozenset({"a"})) == []
+
+
+def test_missing_released_ids_follow_the_duplicates_and_precede_the_concepts():
+    problems = validate(scheme(concept("a"), concept("a", pref_label={"nl": "a"})), released=frozenset({"z"}))
+    assert problems == ["duplicate id: a (2 times)", MISSING.format("z"), "a: no 'en' prefLabel"]
+
+
 def test_shared_label_needs_both_related_links():
     a = concept("a", pref_label={"en": "Engagement"})
     b = concept("b", pref_label={"en": "Client"}, alt_labels={"en": ("engagement",)})
