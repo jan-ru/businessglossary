@@ -54,4 +54,7 @@ export const label = (c: Concept) => c.pref_label.en;
 export const secondaryLabels = (c: Concept) =>
 	Object.entries(c.pref_label).filter(([lang, v]) => lang !== 'en' && v !== c.pref_label.en);
 
+/** A property's key as shown: underscores become spaces. */
+export const propertyName = (key: string) => key.replaceAll('_', ' ');
+
 export const schemeTitle = (s: Scheme) => s.title.en ?? s.id;

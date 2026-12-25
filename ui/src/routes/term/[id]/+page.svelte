@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { concept, label, schemeTitle, secondaryLabels } from '#lib/glossary.js';
+	import { concept, label, propertyName, schemeTitle, secondaryLabels } from '#lib/glossary.js';
 	import Status from '#lib/Status.svelte';
 	import type { PageProps } from './$types';
 
@@ -78,7 +78,7 @@
 	{/if}
 
 	{#each Object.entries(c.properties) as [key, values] (key)}
-		<dt class="prop">{key}</dt>
+		<dt class="prop">{propertyName(key)}</dt>
 		<dd>{values.join(', ')}</dd>
 	{/each}
 

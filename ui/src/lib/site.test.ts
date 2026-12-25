@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { concepts, schemes } from './glossary.js';
+import { concepts, propertyName, schemes } from './glossary.js';
 
 /** The built page at a path; `pnpm check` builds before it tests. */
 const file = (path: string) => new URL(`../../build/${path}.html`, import.meta.url);
@@ -22,6 +22,20 @@ describe('the built site', () => {
 				.map((id) => `${c.id} -> ${id}`);
 		});
 		expect(missing).toEqual([]);
+	});
+
+	it('names a property in words', () => {
+		const named = concepts.flatMap((c) =>
+			Object.keys(c.properties)
+				.filter((key) => key.includes('_'))
+				.map((key) => ({ id: c.id, key }))
+		);
+		expect(named.length).toBeGreaterThan(0);
+		for (const { id, key } of named) {
+			const html = readFileSync(file(`term/${id}`), 'utf8');
+			expect(html, id).toContain(`>${propertyName(key)}</dt>`);
+			expect(html, id).not.toContain(`>${key}</dt>`);
+		}
 	});
 
 	it('has a page for an address that does not exist', () => {
