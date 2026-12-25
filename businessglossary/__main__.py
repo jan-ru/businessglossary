@@ -1,4 +1,4 @@
-"""``python -m businessglossary validate|export``."""
+"""``python -m businessglossary validate|export|pdf``."""
 
 from __future__ import annotations
 
@@ -7,10 +7,13 @@ import json
 import sys
 from pathlib import Path
 
+import yaml
+from pydantic import ValidationError
+
 from businessglossary.export import to_json, to_jsonld
 from businessglossary.lookup import DATA_DIR
 from businessglossary.markdown import to_markdown
-from businessglossary.model import load_glossary
+from businessglossary.model import Scheme, load_scheme
 from businessglossary.validate import validate
 
 JSON_EXPORTERS = {"json": to_json, "jsonld": to_jsonld}
@@ -30,18 +33,73 @@ def _parser() -> argparse.ArgumentParser:
         "--no-title", action="store_true", help="markdown: leave out the scheme's heading and description, to embed it"
     )
     export.add_argument("--out", type=Path, help="output file (default: stdout)")
+    pdf = sub.add_parser("pdf", help="write the release PDF for a tag (needs businessglossary[pdf])")
+    pdf.add_argument("--release", required=True, help="the release tag, e.g. v0.1.3")
+    pdf.add_argument("--out", type=Path, help="output file (default: businessglossary-<tag>.pdf)")
+    pdf.add_argument("--repo", type=Path, default=Path(), help="the git checkout to read the tags from")
     return parser
+
+
+def _schema_errors(path: Path, error: ValidationError) -> list[str]:
+    """One line per error: ``FILE: field.path: message``, or ``FILE: message`` for the file as a whole."""
+    lines = []
+    for err in error.errors():
+        where = ".".join(map(str, err["loc"]))
+        lines.append(f"{path}: {where}: {err['msg']}" if where else f"{path}: {err['msg']}")
+    return lines
+
+
+def _load(directory: Path) -> tuple[tuple[Scheme, ...], list[str]]:
+    """The schemes in ``directory``, and every reason they cannot be read, from every file.
+
+    Unlike ``load_glossary``, a missing folder or one with no scheme files is a problem, not an empty glossary.
+    """
+    if not directory.is_dir():
+        return (), [f"{directory}: not a directory"]
+    paths = sorted(directory.glob("*.yaml"))
+    if not paths:
+        return (), [f"{directory}: no *.yaml scheme files"]
+    schemes: list[Scheme] = []
+    problems: list[str] = []
+    for path in paths:
+        try:
+            schemes.append(load_scheme(path))
+        except yaml.YAMLError as e:
+            problems.append(f"{path}: not valid YAML: {' '.join(str(e).split())}")
+        except ValidationError as e:
+            problems += _schema_errors(path, e)
+    return tuple(schemes), problems
+
+
+def _pdf(args: argparse.Namespace) -> int:
+    try:
+        from businessglossary.pdf import build
+        from businessglossary.pdf.history import HistoryError
+    except ModuleNotFoundError as e:
+        if (e.name or "").split(".")[0] != "reportlab":
+            raise
+        print("error: the pdf command needs reportlab: pip install 'businessglossary[pdf]'", file=sys.stderr)
+        return 1
+    out = args.out or Path(f"businessglossary-{args.release}.pdf")
+    try:
+        print(build(args.release, out, args.repo))
+    except (HistoryError, OSError, RuntimeError) as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = _parser()
     args = parser.parse_args(argv)
+    if args.command == "pdf":
+        return _pdf(args)
     if args.command == "export" and (args.format == "markdown") != (args.scheme is not None):
         parser.error("--scheme is required with --format markdown, and only allowed with it")
     if args.command == "export" and args.no_title and args.format != "markdown":
         parser.error("--no-title is only allowed with --format markdown")
-    schemes = load_glossary(args.dir)
-    problems = validate(schemes)
+    schemes, problems = _load(args.dir)
+    problems = problems or validate(schemes)  # a glossary that did not load is not checked for consistency
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 1

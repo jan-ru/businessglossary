@@ -8,17 +8,24 @@ from __future__ import annotations
 
 import re
 from collections import Counter, defaultdict
+from collections.abc import Iterable
+from collections.abc import Set as AbstractSet
 
-from businessglossary.model import LANG_PATTERN, PIVOT_LANGUAGE, Concept, Scheme
-
-
-def _all_concepts(schemes: tuple[Scheme, ...]) -> list[Concept]:
-    return [c for s in schemes for c in s.concepts]
+from businessglossary.model import LANG_PATTERN, PIVOT_LANGUAGE, Concept, Scheme, concepts_of
 
 
-def _duplicate_ids(concepts: list[Concept]) -> list[str]:
-    counts = Counter(c.id for c in concepts)
-    return [f"duplicate id: {i} ({n} times)" for i, n in counts.items() if n > 1]
+def _duplicates(what: str, ids: Iterable[str]) -> list[str]:
+    """One problem per id used more than once: ``duplicate <what>: x (2 times)``."""
+    return [f"duplicate {what}: {i} ({n} times)" for i, n in Counter(ids).items() if n > 1]
+
+
+def _missing_released(released: AbstractSet[str], ids: set[str]) -> list[str]:
+    """One problem per released id that no concept has (finance-tools ADR-141 section 5).
+
+    A released id is an interface other repositories link to: retire a concept by marking it
+    ``deprecated``, never by deleting it.
+    """
+    return [f"released id {i!r} is missing: keep it and mark it deprecated" for i in sorted(set(released) - ids)]
 
 
 def _label_problems(concept: Concept) -> list[str]:
@@ -100,11 +107,12 @@ def _broader_cycles(concepts: list[Concept]) -> list[str]:
     return problems
 
 
-def validate(schemes: tuple[Scheme, ...]) -> list[str]:
-    """Every problem found across ``schemes``."""
-    concepts = _all_concepts(schemes)
+def validate(schemes: tuple[Scheme, ...], released: AbstractSet[str] = frozenset()) -> list[str]:
+    """Every problem found across ``schemes``; ``released`` holds the ids of the last release."""
+    concepts = concepts_of(schemes)
     ids = {c.id for c in concepts}
-    problems = _duplicate_ids(concepts)
+    problems = _duplicates("scheme id", (s.id for s in schemes)) + _duplicates("id", (c.id for c in concepts))
+    problems += _missing_released(released, ids)
     for concept in concepts:
         problems += _label_problems(concept)
         problems += _link_problems(concept, ids)

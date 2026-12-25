@@ -1,0 +1,76 @@
+# Feature registry (jan-ru/control-tower ADR-0016): every tracked file belongs to at least one feature.
+# A feature's `code` globs are root-relative and use `**`; there are no `{a,b}` braces.
+# A spec linked here has a `## Behaviour` section whose top-level bullets each end in the tests that prove them,
+# written `path/from/root.py::TestClass::test_name`, or `untested`.
+# Check: python3 ../control-tower/scripts/features.py --root .
+
+ignore = ["**/*.md", "docs/**", "LICENSE", ".gitignore"]
+
+[[feature]]
+id = "glossary"
+name = "The glossary: terms, model, validation and lookup"
+spec = "docs/specs/glossary.md"
+code = [
+  "businessglossary/__init__.py",
+  "businessglossary/glossary/**",
+  "businessglossary/model.py",
+  "businessglossary/validate.py",
+  "businessglossary/lookup.py",
+  "tests/__init__.py",
+  "tests/conftest.py",
+  "tests/test_glossary.py",
+  "tests/test_stable_ids.py",
+]
+
+[[feature]]
+id = "exports"
+name = "JSON, JSON-LD and Markdown exports and the command line"
+spec = "docs/specs/exports.md"
+code = [
+  "businessglossary/__main__.py",
+  "businessglossary/export.py",
+  "businessglossary/markdown.py",
+  "tests/test_glossary.py",
+  "tests/test_cli.py",
+]
+
+[[feature]]
+id = "release-pdf"
+name = "Release PDF"
+spec = "docs/specs/release-pdf.md"
+code = [
+  "businessglossary/pdf/**",
+  "tests/test_cli_pdf.py",
+  "tests/test_pdf_*.py",
+]
+
+[[feature]]
+id = "release-metrics"
+name = "Release metrics"
+spec = "docs/specs/release-metrics.md"
+code = [
+  "scripts/release_metrics.py",
+  "tests/test_release_metrics.py",
+  "tests/test_workflows.py",
+  "tests/data/metrics.v1.schema.json",
+]
+
+[[feature]]
+id = "finance-tools-import"
+name = "Import of finance-tools' term tables"
+spec = "docs/specs/finance-tools-import.md"
+code = ["scripts/import_finance_tools.py", "tests/test_import_finance_tools.py"]
+
+[[feature]]
+id = "workspace"
+name = "Project configuration, CI and release workflows"
+spec = "docs/specs/workspace.md"
+code = [
+  "features.toml",
+  "pyproject.toml",
+  "uv.lock",
+  ".python-version",
+  ".gitleaks.toml",
+  ".github/**",
+  "tests/test_workflows.py",
+]

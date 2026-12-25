@@ -1,24 +1,32 @@
 name: CI
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
+
+# Read-only by default: neither job writes anything (Scorecard's Token-Permissions check).
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.13", "3.14", "3.15"]
+        python-version: ["3.14", "3.15"]
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
       - run: uv sync --locked
       - run: uv run ruff check
       - run: uv run ruff format --check
       - run: uv run ty check
+      - run: uv run deptry . # every dependency declared and used (#50)
       - run: uv run pytest
 
   ui:
@@ -28,9 +36,9 @@ jobs:
         working-directory: ui
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
-          python-version: "3.13"
+          python-version: "3.14"
       - uses: actions/setup-node@v6
         with:
           node-version: 22
@@ -39,3 +47,35 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
+
+  # Every tracked file owned by a feature in features.toml, and every spec statement citing a test that exists
+  # (jan-ru/control-tower ADR-0016). The check is control-tower's released action (its ADR-0038), pinned by commit
+  # with the release as a comment, so every repository runs one implementation; Dependabot proposes each new release.
+  features:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: jan-ru/control-tower@65c4bdb5f2d499a9ead6247d5328d05f77a9584c # 2026.12.18
+
+  # No secrets in a pull request's own commits (jan-ru/control-tower ADR-0011), with the shared action
+  # (jan-ru/.github ADR-0002) and .gitleaks.toml. Pull requests only: a push to main carries commits
+  # that were checked here.
+  secrets:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # both of the pull request's ends
+          persist-credentials: false
+      - uses: jan-ru/.github/actions/gitleaks@41584c334569a7e2c48df83759dee2fa9ae60a12 # 2026.12.08
+        with:
+          scan: commits
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}

@@ -47,18 +47,21 @@ concepts:
 - id: product-system
   pref_label:
     en: product system
-  definition: 'One of the three groups under the core mission ([mission.md](https://github.com/jan-ru/finance-tools/blob/main/docs/mission.md)):
-    **Accounting**, **Planning & Budgeting**, **Investment**. Education is not a fourth product system
-    — it shares the workspace''s environment and `shared/*` libraries but sits outside the mission.'
+  definition: 'One of the three groups of packages, one per financial function in the mission ([mission.md](https://github.com/jan-ru/finance-tools/blob/main/docs/mission.md)):
+    **Accounting**, **Planning & Budgeting**, **Investment**. Education is not a fourth product system:
+    it serves the mission''s education purpose, is not a financial function of its own, and is released
+    on its own train (ADR-073).'
   alt_labels:
     en: []
   group: Repo structure
   sources:
   - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0074-yahoo-finance-shared-substrate.md
   - https://github.com/jan-ru/finance-tools/blob/main/docs/architecture/workspace.dsl
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/mission.md
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0073-two-release-trains.md
   properties:
     source_text:
-    - ADR-074, workspace.dsl
+    - ADR-074, workspace.dsl, mission.md, ADR-073
 - id: shared-substrate
   pref_label:
     en: shared substrate
@@ -613,3 +616,56 @@ concepts:
   properties:
     source_text:
     - RELEASING.md § 3b
+- id: repo-config
+  pref_label:
+    en: repo config
+  definition: The settings and the one default-branch ruleset of every managed repository, kept as code
+    in control-tower's `github-config/src/Repos.ts` and applied with Alchemy. finance-tools' `main.json`
+    is generated from it.
+  alt_labels:
+    en:
+    - github-config
+  group: control-tower
+  sources:
+  - https://github.com/jan-ru/control-tower/blob/main/docs/adr/0012-github-config-as-code.md
+- id: config-drift
+  pref_label:
+    en: drift
+  definition: A difference between the repo config and the live GitHub settings, reported by `pnpm check-live`
+    (exit 3) and marked in `pnpm matrix`; a deploy would change it.
+  related:
+  - repo-config
+  group: control-tower
+  sources:
+  - https://github.com/jan-ru/control-tower/blob/main/github-config/README.md
+- id: delegation
+  pref_label:
+    en: delegation
+  definition: A standing approval that lets an action count as approved by the owner without a separate
+    approval, saying what it covers and what it does not. Listed in the delegation schedule; an approval
+    not listed there has not been given.
+  alt_labels:
+    en:
+    - delegation schedule
+  group: control-tower
+  sources:
+  - https://github.com/jan-ru/control-tower/blob/main/docs/policies/delegations.md
+- id: feature-registry
+  pref_label:
+    en: feature registry
+  definition: A repository's `features.toml`. Every tracked file belongs to a feature, and each feature's
+    spec statements cite the tests that prove them; control-tower's check fails CI otherwise.
+  group: control-tower
+  sources:
+  - https://github.com/jan-ru/control-tower/blob/main/docs/adr/0016-feature-registry.md
+- id: made-up-data
+  pref_label:
+    en: made-up data
+  definition: Invented data, such as the synthetic entity Demo B.V., used wherever data would leave `FT_DATA_DIR`
+    (a deployed Worker, a dev inspector, a fixture), because client data never does.
+  alt_labels:
+    en:
+    - synthetic entity
+  group: control-tower
+  sources:
+  - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0088-client-data-outside-the-repository.md

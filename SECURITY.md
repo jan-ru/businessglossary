@@ -1,7 +1,7 @@
 # Security policy
 
 `businessglossary` is a one-person project: a SKOS business glossary kept as YAML, validated in CI
-and exported as JSON and JSON-LD. There are no versioned releases; fixes go to `master` only.
+and exported as JSON and JSON-LD. Fixes go to `main`, and reach users in the next release.
 
 ## Reporting a vulnerability
 

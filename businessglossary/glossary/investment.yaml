@@ -54,4 +54,4 @@ concepts:
   - https://github.com/jan-ru/finance-tools/blob/main/a-bos/docs/adr/ADR-0005-Custodian.md
   properties:
     relationship:
-    - A Legal Entity has one or more Custodians (`LegalEntity 1 ──< Custodian`).
+    - A Legal Entity has one or more Custodians (`LegalEntity 1 --< Custodian`).

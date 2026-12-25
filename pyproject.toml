@@ -1,12 +1,12 @@
 [project]
 name = "businessglossary"
-version = "0.1.2"
+version = "0.1.9"
 description = "A business glossary"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "janru.muller" }]
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
     "pydantic>=2.14.4",
     "pyyaml>=6.0.4",
@@ -14,13 +14,18 @@ dependencies = [
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
 ]
 
+[project.optional-dependencies]
+pdf = ["reportlab>=4"]
+
 [dependency-groups]
 dev = [
+    "businessglossary[pdf]",  # the pdf extra's reportlab, from one place
+    "deptry==0.25.1",
+    "jsonschema>=4",
     "pytest>=9.2",
     "ruff>=0.17",
     "ty>=1.2.0",
@@ -34,5 +39,5 @@ build-backend = "hatchling.build"
 testpaths = ["tests"]
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py314"
 line-length = 120
