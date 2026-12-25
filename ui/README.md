@@ -1,8 +1,8 @@
 # Glossary UI
 
 A read-only site to search and browse the glossary, built with SvelteKit. Every page is prerendered from the plain
-JSON export into static files. It is not hosted yet. What it does is described in
-[`docs/specs/ui.md`](../docs/specs/ui.md).
+JSON export into static files. jan-ru/infra publishes it, from a release, at <https://glossary.jrmuller.nl>. What it
+does is described in [`docs/specs/ui.md`](../docs/specs/ui.md).
 
 | Route | What |
 |---|---|

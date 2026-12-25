@@ -26,6 +26,13 @@ describe('the built site', () => {
 		expect(missing).toEqual([]);
 	});
 
+	it("has a term's page at the path of its IRI", () => {
+		const elsewhere = concepts.filter(
+			(c) => c.iri !== `https://glossary.jrmuller.nl/term/${c.id}` || !existsSync(file(new URL(c.iri).pathname.slice(1)))
+		);
+		expect(elsewhere.map((c) => c.iri)).toEqual([]);
+	});
+
 	it('names a property in words', () => {
 		expect(propertyName('made_up_name')).toBe('made up name');
 		const named = concepts.flatMap((c) =>
