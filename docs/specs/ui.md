@@ -21,6 +21,8 @@ pull requests on the YAML.
   `pnpm dev`, `check` and `build` run it first. A link that fails during prerendering fails the build.
 - **Colours come from jan-ru/design-tokens**, pinned to a tag: Morning Horizon in light mode, Evening Horizon in dark.
   `pnpm tokens` writes `ui/src/lib/tokens.css`, which is committed. `ui/NOTICE` credits the source.
+- **The site is for everyone.** Many sources are in jan-ru/finance-tools, a private repository. The site names them as
+  text, marked "private", and does not link to them, so no reader is sent to a 404.
 - **No hosting yet.** Nothing deploys the site.
 
 ## The pages
@@ -42,6 +44,10 @@ written `path::describe::it` from the repository root.
 - The build has a page for every term and every scheme: `ui/src/lib/site.test.ts::the built site::has a page for every term and every scheme`
 - A term's page links to each of its broader, narrower and related terms: `ui/src/lib/site.test.ts::the built site::links a term to its broader, narrower and related terms`
 - A term's page shows a property's name with spaces for its underscores: `ui/src/lib/site.test.ts::the built site::names a property in words`
+- A link to the private repository is recognised by its whole name: `ui/src/lib/links.test.ts::private links::are those to the private repository, and not to one whose name only starts the same`
+- A private source is named by its repository and path: `ui/src/lib/links.test.ts::private links::are named by repository and path`
+- A private link in a definition is shown as its text, and other links stay: `ui/src/lib/links.test.ts::private links::become their text in a definition, and other links stay`
+- No page links to the private repository: `ui/src/lib/links.test.ts::private links::are on no page of the built site`
 - The build has a `404.html`: `ui/src/lib/site.test.ts::the built site::has a page for an address that does not exist`
 - An empty search gives every term, in glossary order: `ui/src/lib/search.test.ts::search::gives every term, in glossary order, for an empty query`
 - A search matches labels in every language, other labels and definitions, whatever the case: `ui/src/lib/search.test.ts::search::matches labels in every language, other labels and definitions, whatever the case`
@@ -61,10 +67,8 @@ written `path::describe::it` from the repository root.
 - **Some of what the pages show has no test:** the group headings on a scheme's page, the rendering of a definition's
   Markdown, the credit of a quoted definition, and a term page's fields other than its links to other terms and its
   property names.
-- **Some links are private.** Many source links, and some links inside definitions, point to jan-ru/finance-tools,
-  a private repository, so readers without access get a 404.
 
 ## Out of scope
 
 - Editing terms, and any login or server.
-- Hosting the site and deciding who can reach it.
+- Hosting the site.

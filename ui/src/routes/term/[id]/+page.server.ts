@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { marked } from 'marked';
 import { concept, concepts, scheme } from '#lib/glossary.js';
+import { definitionHtml } from '#lib/markdown.js';
 import type { EntryGenerator, PageServerLoad } from './$types';
 
 export const entries: EntryGenerator = () => concepts.map((c) => ({ id: c.id }));
@@ -13,6 +13,6 @@ export const load: PageServerLoad = ({ params }) => {
 	return {
 		concept: c,
 		scheme: scheme(c.scheme)!,
-		definitionHtml: marked.parse(c.definition, { async: false })
+		definitionHtml: definitionHtml(c.definition)
 	};
 };

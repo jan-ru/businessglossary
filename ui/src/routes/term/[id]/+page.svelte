@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { concept, label, propertyName, schemeTitle, secondaryLabels } from '#lib/glossary.js';
+	import { isPrivate, privateSource } from '#lib/links.js';
 	import Status from '#lib/Status.svelte';
 	import type { PageProps } from './$types';
 
@@ -72,7 +73,11 @@
 		<dt>Sources</dt>
 		<dd>
 			<ul>
-				{#each c.sources as s (s)}<li><a href={s}>{s}</a></li>{/each}
+				{#each c.sources as s (s)}
+					<li>
+						{#if isPrivate(s)}{privateSource(s)} <span class="tag">private</span>{:else}<a href={s}>{s}</a>{/if}
+					</li>
+				{/each}
 			</ul>
 		</dd>
 	{/if}
