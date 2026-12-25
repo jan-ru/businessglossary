@@ -31,8 +31,8 @@ pull requests on the YAML.
 | `/scheme/<id>` | One scheme: its description and its terms, under their group headings |
 | `/term/<id>` | One term: labels, definition, links to other terms, matches, sources, properties, owner and IRI |
 
-The search also looks at a term's id. A term's definition is Markdown, rendered when the site is built. A term
-quoted word for word from another vocabulary names its source and, if it has them, its version and license.
+A term's definition is Markdown, rendered when the site is built. A term quoted word for word from another
+vocabulary names its source and, if it has them, its version and license.
 
 ## Behaviour
 
@@ -45,6 +45,7 @@ written `path::describe::it` from the repository root.
 - The build has a `404.html`: `ui/src/lib/site.test.ts::the built site::has a page for an address that does not exist`
 - An empty search gives every term, in glossary order: `ui/src/lib/search.test.ts::search::gives every term, in glossary order, for an empty query`
 - A search matches labels in every language, other labels and definitions, whatever the case: `ui/src/lib/search.test.ts::search::matches labels in every language, other labels and definitions, whatever the case`
+- A search looks at a term's id: `ui/src/lib/search.test.ts::search::finds a term by its id`
 - Terms whose labels match come before terms whose definition does: `ui/src/lib/search.test.ts::search::puts terms whose label matches before terms whose definition does`
 - A search needs every word of the query: `ui/src/lib/search.test.ts::search::needs every word of the query`
 - A search keeps to one scheme when one is chosen: `ui/src/lib/search.test.ts::search::keeps to one scheme when one is chosen`
@@ -55,7 +56,11 @@ written `path::describe::it` from the repository root.
 ## Known gaps (as found on 2026-12-25)
 
 - **The pages have no browser test.** The tests read the built HTML, the search function and the stylesheets. The
-  search box, the scheme filter, the `?q=` and `?scheme=` links and the look of the pages are not tested.
+  search box, the scheme filter, the `?q=` and `?scheme=` links, that Back keeps the search, and the look of the
+  pages are not tested.
+- **Some of what the pages show has no test:** the group headings on a scheme's page, the rendering of a definition's
+  Markdown, the credit of a quoted definition, and a term page's fields other than its links to other terms and its
+  property names.
 - **Some links are private.** Many source links, and some links inside definitions, point to jan-ru/finance-tools,
   a private repository, so readers without access get a 404.
 

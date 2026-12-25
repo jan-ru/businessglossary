@@ -21,7 +21,7 @@ pnpm install
 pnpm dev       # exports the glossary to src/lib/glossary.json, then starts Vite
 pnpm check     # export, type check, build and tests, as CI runs them
 pnpm build     # export, then prerender every page into build/
-pnpm preview   # serve build/; run `pnpm build` first
+pnpm preview   # preview the last build; run `pnpm build` first
 pnpm tokens    # rewrite src/lib/tokens.css, after moving the design-tokens tag
 ```
 
