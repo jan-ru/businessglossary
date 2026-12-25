@@ -1,5 +1,5 @@
 // Types and helpers over the plain JSON export (`python -m businessglossary export --format json`).
-// `npm run glossary` writes that export to src/lib/glossary.json.
+// `pnpm glossary` writes that export to src/lib/glossary.json.
 import data from './glossary.json';
 
 export type Status = 'draft' | 'approved' | 'deprecated';

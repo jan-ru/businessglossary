@@ -31,22 +31,25 @@ jobs:
 
   ui:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: ui
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The site's export runs the Python package.
       - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.14"
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: ui/package-lock.json
-      - run: npm ci
-      - run: npm run check
-      - run: npm run build
+          node-version-file: ui/.nvmrc
+      # Corepack, bundled with Node 24, runs the pnpm that package.json's packageManager field pins.
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
 
   # Every tracked file owned by a feature in features.toml, and every spec statement citing a test that exists
   # (jan-ru/control-tower ADR-0016). The check is control-tower's released action (its ADR-0038), pinned by commit

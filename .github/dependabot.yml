@@ -10,3 +10,12 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+  - package-ecosystem: "npm"
+    directory: "/ui"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    ignore:
+      # Follows the Node line, which moves in one pull request (AGENTS.md rule 4).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
