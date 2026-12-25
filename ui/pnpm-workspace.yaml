@@ -1,0 +1,2 @@
+# Fail an install on another Node line than engines.node, instead of pnpm's default warning.
+engineStrict: true
