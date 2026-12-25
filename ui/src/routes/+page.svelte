@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
-	import { concepts, schemes, schemeTitle, searchText } from '#lib/glossary.js';
+	import { concepts, schemes, schemeTitle } from '#lib/glossary.js';
+	import { searcher } from '#lib/search.js';
 	import TermList from '#lib/TermList.svelte';
 
-	const index = concepts.map((c) => ({ c, text: searchText(c) }));
+	const search = searcher(concepts);
 
 	// Prerendered pages have no query string at build time, so read it only in the browser.
 	let query = $state('');
@@ -14,13 +15,7 @@
 		schemeFilter = page.url.searchParams.get('scheme') ?? '';
 	});
 
-	const results = $derived.by(() => {
-		const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-		return index
-			.filter(({ c }) => !schemeFilter || c.scheme === schemeFilter)
-			.filter(({ text }) => words.every((w) => text.includes(w)))
-			.map(({ c }) => c);
-	});
+	const results = $derived(search(query, schemeFilter));
 
 	function sync() {
 		const url = new URL(page.url.href);

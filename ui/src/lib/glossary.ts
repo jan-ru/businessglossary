@@ -55,14 +55,3 @@ export const secondaryLabels = (c: Concept) =>
 	Object.entries(c.pref_label).filter(([lang, v]) => lang !== 'en' && v !== c.pref_label.en);
 
 export const schemeTitle = (s: Scheme) => s.title.en ?? s.id;
-
-/** Lower-cased text a search matches against: labels, alt labels, id and definition. */
-export const searchText = (c: Concept) =>
-	[
-		c.id,
-		...Object.values(c.pref_label),
-		...Object.values(c.alt_labels).flat(),
-		c.definition
-	]
-		.join(' ')
-		.toLowerCase();
