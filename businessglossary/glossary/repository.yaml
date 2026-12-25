@@ -661,7 +661,7 @@ concepts:
 - id: made-up-data
   pref_label:
     en: made-up data
-  definition: Invented data, such as the synthetic entity Telco B.V., used wherever data would leave `FT_DATA_DIR`
+  definition: Invented data, such as the synthetic entity Demo B.V., used wherever data would leave `FT_DATA_DIR`
     (a deployed Worker, a dev inspector, a fixture), because client data never does.
   alt_labels:
     en:
