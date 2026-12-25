@@ -1,0 +1,70 @@
+# The site: search and browse the glossary
+
+- **Date:** 2026-12-25
+- **Status:** built and checked in CI; not hosted yet (issue #80)
+- **Decision records:** none in this repository
+- **Code:** [`ui/src/routes/`](../../ui/src/routes), [`ui/src/lib/`](../../ui/src/lib),
+  [`ui/scripts/tokens.ts`](../../ui/scripts/tokens.ts), [`ui/vite.config.ts`](../../ui/vite.config.ts)
+- **Related:** [exports](exports.md) (the JSON the site is built from), [glossary](glossary.md),
+  [workspace](workspace.md) (CI and Dependabot)
+
+## Goal
+
+Let a reader search the glossary and browse it by scheme and by term. The site is read-only: terms change through
+pull requests on the YAML.
+
+## Decisions
+
+- **Static files.** SvelteKit with `@sveltejs/adapter-static` prerenders every page into `ui/build/`, with a
+  `404.html`. There is no server, database or login.
+- **The JSON export is the data.** `pnpm glossary` writes it to `ui/src/lib/glossary.json`, which is not committed.
+  `pnpm dev`, `check` and `build` run it first. A link that fails during prerendering fails the build.
+- **Colours come from jan-ru/design-tokens**, pinned to a tag: Morning Horizon in light mode, Evening Horizon in dark.
+  `pnpm tokens` writes `ui/src/lib/tokens.css`, which is committed. `ui/NOTICE` credits the source.
+- **No hosting yet.** Nothing deploys the site.
+
+## The pages
+
+| Route | What it shows |
+|---|---|
+| `/` | Every term, with a search box and a scheme filter. `?q=` and `?scheme=` hold the search, so it can be linked |
+| `/scheme/<id>` | One scheme: its description and its terms, under their group headings |
+| `/term/<id>` | One term: labels, definition, links to other terms, matches, sources, properties, owner and IRI |
+
+A term's definition is Markdown, rendered when the site is built. A term quoted word for word from another
+vocabulary names its source and, if it has them, its version and license.
+
+## Behaviour
+
+`pnpm check` in `ui/` builds the site and then runs the tests. Each statement ends in the tests that prove it,
+written `path::describe::it` from the repository root.
+
+- The build has a page for every term and every scheme: `ui/src/lib/site.test.ts::the built site::has a page for every term and every scheme`
+- A term's page links to each of its broader, narrower and related terms: `ui/src/lib/site.test.ts::the built site::links a term to its broader, narrower and related terms`
+- A term's page shows a property's name with spaces for its underscores: `ui/src/lib/site.test.ts::the built site::names a property in words`
+- The build has a `404.html`: `ui/src/lib/site.test.ts::the built site::has a page for an address that does not exist`
+- An empty search gives every term, in glossary order: `ui/src/lib/search.test.ts::search::gives every term, in glossary order, for an empty query`
+- A search matches labels in every language, other labels and definitions, whatever the case: `ui/src/lib/search.test.ts::search::matches labels in every language, other labels and definitions, whatever the case`
+- A search looks at a term's id: `ui/src/lib/search.test.ts::search::finds a term by its id`
+- Terms whose labels match come before terms whose definition does: `ui/src/lib/search.test.ts::search::puts terms whose label matches before terms whose definition does`
+- A search needs every word of the query: `ui/src/lib/search.test.ts::search::needs every word of the query`
+- A search keeps to one scheme when one is chosen: `ui/src/lib/search.test.ts::search::keeps to one scheme when one is chosen`
+- The committed `tokens.css` is what `scripts/tokens.ts` builds from the pinned design tokens, Morning Horizon in
+  light mode and Evening Horizon in dark: `ui/src/lib/tokens.test.ts::the colours::are the pinned design tokens, Morning Horizon in light and Evening Horizon in dark`
+- `app.css` holds no hex colour: `ui/src/lib/tokens.test.ts::the colours::are not written by hand in the stylesheet`
+
+## Known gaps (as found on 2026-12-25)
+
+- **The pages have no browser test.** The tests read the built HTML, the search function and the stylesheets. The
+  search box, the scheme filter, the `?q=` and `?scheme=` links, that Back keeps the search, and the look of the
+  pages are not tested.
+- **Some of what the pages show has no test:** the group headings on a scheme's page, the rendering of a definition's
+  Markdown, the credit of a quoted definition, and a term page's fields other than its links to other terms and its
+  property names.
+- **Some links are private.** Many source links, and some links inside definitions, point to jan-ru/finance-tools,
+  a private repository, so readers without access get a 404.
+
+## Out of scope
+
+- Editing terms, and any login or server.
+- Hosting the site and deciding who can reach it.

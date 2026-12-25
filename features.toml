@@ -35,6 +35,12 @@ code = [
 ]
 
 [[feature]]
+id = "ui"
+name = "The site: search and browse the glossary"
+spec = "docs/specs/ui.md"
+code = ["ui/**"]
+
+[[feature]]
 id = "release-pdf"
 name = "Release PDF"
 spec = "docs/specs/release-pdf.md"

@@ -1,0 +1,55 @@
+<script lang="ts">
+	import { afterNavigate, replaceState } from '$app/navigation';
+	import { concepts, schemes, schemeTitle } from '#lib/glossary.js';
+	import { searcher } from '#lib/search.js';
+	import TermList from '#lib/TermList.svelte';
+
+	const search = searcher(concepts);
+
+	// Read the search from the browser's address, after every navigation: prerendered pages have no query string at
+	// build time, and `page.url` keeps the old address after `replaceState`, so Back would restore an old search.
+	let query = $state('');
+	let schemeFilter = $state('');
+	afterNavigate(() => {
+		const params = new URL(location.href).searchParams;
+		query = params.get('q') ?? '';
+		schemeFilter = params.get('scheme') ?? '';
+	});
+
+	const results = $derived(search(query, schemeFilter));
+
+	function sync() {
+		const url = new URL(location.href);
+		for (const [k, v] of [['q', query], ['scheme', schemeFilter]]) {
+			if (v) url.searchParams.set(k, v);
+			else url.searchParams.delete(k);
+		}
+		replaceState(url, {});
+	}
+</script>
+
+<svelte:head><title>Business glossary</title></svelte:head>
+
+<h1 class="visually-hidden">Business glossary</h1>
+
+<div class="search">
+	<!-- svelte-ignore a11y_autofocus (searching is what this page is for) -->
+	<input
+		type="search"
+		placeholder="Search {concepts.length} terms…"
+		aria-label="Search terms"
+		autofocus
+		bind:value={query}
+		oninput={sync}
+	/>
+	<select aria-label="Scheme" bind:value={schemeFilter} onchange={sync}>
+		<option value="">All schemes</option>
+		{#each schemes as s (s.id)}
+			<option value={s.id}>{schemeTitle(s)}</option>
+		{/each}
+	</select>
+</div>
+
+<p class="muted" role="status">{results.length} of {concepts.length} terms</p>
+
+<TermList concepts={results} showScheme={!schemeFilter} />
