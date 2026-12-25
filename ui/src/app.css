@@ -19,6 +19,7 @@ main { max-width: 52rem; margin: 0 auto; padding: 1.5rem; }
 h1 { margin: 0.25rem 0; }
 h2 { font-size: 1.05rem; margin-top: 2rem; }
 .muted { color: var(--muted); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .search { display: flex; gap: 0.5rem; }
 .search input { flex: 1; }
 input, select { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--field-line); border-radius: 6px; background: transparent; color: inherit; }
@@ -30,6 +31,7 @@ input, select { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--
 .status.deprecated { background: var(--negative-bg); color: var(--negative); }
 .secondary { margin: 0; }
 .definition { font-size: 1.1rem; }
+.definition a { text-decoration: underline; }
 .definition p:first-child { margin-top: 0; }
 code { font-size: 0.9em; background: var(--chip); padding: 0.05rem 0.3rem; border-radius: 4px; }
 a code { background: transparent; }

@@ -22,7 +22,11 @@ describe('search', () => {
 	it('matches labels in every language, other labels and definitions, whatever the case', () => {
 		expect(ids('GROOTBOEK')).toEqual(['ledger']);
 		expect(ids('daybook')).toEqual(['journal']);
-		expect(ids('must hold')).toEqual(['policy']);
+		expect(ids('MUST HOLD')).toEqual(['policy']);
+	});
+	it('finds a term by its id', () => {
+		const byId = searcher([made('grootboek', 'accounting', { pref_label: { en: 'Ledger' } }), made('journal', 'accounting')]);
+		expect(byId('grootboek', '').map((c) => c.id)).toEqual(['grootboek']);
 	});
 	it('puts terms whose label matches before terms whose definition does', () => {
 		expect(ids('ledger')).toEqual(['ledger', 'policy']);

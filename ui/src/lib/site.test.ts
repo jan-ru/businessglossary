@@ -17,20 +17,22 @@ describe('the built site', () => {
 		expect(linked.length).toBeGreaterThan(0);
 		const missing = linked.flatMap((c) => {
 			const html = readFileSync(file(`term/${c.id}`), 'utf8');
+			// Not the header, and only links to terms: a scheme can have the same id as a term.
+			const main = html.slice(html.indexOf('<main>'), html.indexOf('</main>'));
 			return [...c.broader, ...c.narrower, ...c.related]
-				.filter((id) => !new RegExp(`href="[^"]*/${id}"`).test(html))
+				.filter((id) => !new RegExp(`href="[^"]*/term/${id}"`).test(main))
 				.map((id) => `${c.id} -> ${id}`);
 		});
 		expect(missing).toEqual([]);
 	});
 
 	it('names a property in words', () => {
+		expect(propertyName('made_up_name')).toBe('made up name');
 		const named = concepts.flatMap((c) =>
 			Object.keys(c.properties)
 				.filter((key) => key.includes('_'))
 				.map((key) => ({ id: c.id, key }))
 		);
-		expect(named.length).toBeGreaterThan(0);
 		for (const { id, key } of named) {
 			const html = readFileSync(file(`term/${id}`), 'utf8');
 			expect(html, id).toContain(`>${propertyName(key)}</dt>`);
