@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { schemes, schemeTitle } from '#lib/glossary.js';
 	import type { LayoutProps } from './$types';
+	import '#lib/tokens.css';
 	import '../app.css';
 
 	let { children }: LayoutProps = $props();

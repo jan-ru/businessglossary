@@ -185,6 +185,9 @@ importers:
 
   .:
     devDependencies:
+      '@jan-ru/design-tokens':
+        specifier: github:jan-ru/design-tokens#v0.1.1
+        version: https://codeload.github.com/jan-ru/design-tokens/tar.gz/cd350a7afed558a4820a67b6d2e05ac3300aa401
       '@sveltejs/adapter-static':
         specifier: ^4.0.2
         version: 4.0.2(@sveltejs/kit@3.5.0(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2)(vite@8.4.1(@types/node@24.19.5)))(svelte@5.60.2)(typescript@6.0.3)(vite@8.4.1(@types/node@24.19.5)))
@@ -217,6 +220,10 @@ importers:
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.1(@types/node@24.19.5))
 
 packages:
+
+  '@jan-ru/design-tokens@https://codeload.github.com/jan-ru/design-tokens/tar.gz/cd350a7afed558a4820a67b6d2e05ac3300aa401':
+    resolution: {gitHosted: true, integrity: sha512-0/CH8F8/42DeEa3TZOqvjTBGCE7gdkgtIeo8C1IZTOAaSYbBYUstRaHK3pdsLW8znWkgmCRiXJTpdOiqsMmg8g==, tarball: https://codeload.github.com/jan-ru/design-tokens/tar.gz/cd350a7afed558a4820a67b6d2e05ac3300aa401}
+    version: 0.1.1
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -772,6 +779,8 @@ packages:
     resolution: {integrity: sha512-msJxIvYDYcoNL+PJsu+7qmpDWsYmAxTY+2TNYXXF0hzBzBk0BMecOqDOG/EckUoKCuKwObfbugIl8QpqHDXeFA==}
 
 snapshots:
+
+  '@jan-ru/design-tokens@https://codeload.github.com/jan-ru/design-tokens/tar.gz/cd350a7afed558a4820a67b6d2e05ac3300aa401': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
