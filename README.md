@@ -58,7 +58,7 @@ The YAML ships inside the package, so a project that depends on `businessglossar
 terms from it instead of keeping a copy. Pin a release tag:
 
 ```bash
-uv add "businessglossary @ git+https://github.com/jan-ru/businessglossary@v0.1.9"
+uv add "businessglossary @ git+https://github.com/jan-ru/businessglossary@v0.1.10"
 ```
 
 ```python
