@@ -1,8 +1,8 @@
 # Glossary UI
 
-A read-only browse and search site for the glossary, built with SvelteKit and deployed to a
-Cloudflare Worker (`@sveltejs/adapter-cloudflare`, static assets). Every page is prerendered
-from the plain JSON export, so the Worker serves static files only.
+A read-only site to search and browse the glossary, built with SvelteKit. Every page is prerendered from the plain
+JSON export into static files. It is not hosted yet. What it does is described in
+[`docs/specs/ui.md`](../docs/specs/ui.md).
 
 | Route | What |
 |---|---|
@@ -12,20 +12,17 @@ from the plain JSON export, so the Worker serves static files only.
 
 ## Use
 
-Needs Node 22+ and `uv` (the glossary is exported from the Python package in `..`).
+Needs Node 24 and `uv` (the glossary is exported from the Python package in `..`). pnpm is the version that
+`package.json` pins, run through Corepack.
 
 ```bash
-npm ci
-npm run dev       # exports the glossary to src/lib/glossary.json, then starts Vite
-npm run check     # svelte-check
-npm run build     # prerenders every page into .svelte-kit/cloudflare
-npm run preview   # build, then serve it with `wrangler dev`
-npm run deploy    # build, then `wrangler deploy` (needs `wrangler login` or CLOUDFLARE_API_TOKEN)
+corepack enable
+pnpm install
+pnpm dev       # exports the glossary to src/lib/glossary.json, then starts Vite
+pnpm check     # export, type check, build and tests, as CI runs them
+pnpm build     # export, then prerender every page into build/
+pnpm preview   # serve build/; run `pnpm build` first
+pnpm tokens    # rewrite src/lib/tokens.css, after moving the design-tokens tag
 ```
 
-`src/lib/glossary.json` is generated and not committed. A term link that points nowhere fails
-the build.
-
-The Worker is named `businessglossary` in `wrangler.jsonc`. To add server routes later
-(editing, an API), drop `export const prerender = true` for those routes in a `+layout.ts` or
-`+page.ts`; the adapter already runs a Worker in front of the assets.
+`src/lib/glossary.json` is generated and not committed. A term link that points nowhere fails the build.

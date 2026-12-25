@@ -15,7 +15,7 @@ exported as JSON (for apps), JSON-LD (for semantic tooling) and Markdown (for do
 | `businessglossary/markdown.py` | `to_markdown`: one scheme as a Markdown page, deterministic, with an anchor per term |
 | `businessglossary/__main__.py` | The command line: `validate`, `export` and `pdf` |
 | `businessglossary/pdf/` | The release PDF (needs the `pdf` extra): glossary history from the tags, pages, styles, layout |
-| `ui/` | SvelteKit browse/search site, prerendered and deployed to a Cloudflare Worker (see `ui/README.md`) |
+| `ui/` | The site: search and browse the glossary, prerendered to static files (see `ui/README.md`) |
 | `scripts/import_finance_tools.py` | One-off migration from the finance-tools Markdown glossaries |
 | `scripts/release_metrics.py` | Writes a release's `metrics.json` (see [Release assets](#release-assets)) |
 | `features.toml` | The feature registry: every tracked file belongs to a feature (checked in CI) |
@@ -46,6 +46,7 @@ uses 3.15 locally.
 
 - `test`: `uv sync --locked`, ruff (check and format), ty, deptry (no unused or undeclared dependencies) and
   pytest, on Python 3.14 and 3.15.
+- `ui`: in `ui/`, `pnpm check` (export, type check, build and tests) on Node 24.
 - `features`: [jan-ru/control-tower](https://github.com/jan-ru/control-tower)'s `features.py`
   checks that `features.toml` owns every tracked file and that every spec statement cites a test
   that exists. See [CONTRIBUTING.md](CONTRIBUTING.md) to run it locally.

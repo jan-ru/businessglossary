@@ -13,7 +13,7 @@
   [`main.yml`](../../.github/workflows/main.yml), [`release-assets.yml`](../../.github/workflows/release-assets.yml),
   [`dependabot.yml`](../../.github/dependabot.yml)
 - **Related:** [glossary](glossary.md), [exports](exports.md), [release PDF](release-pdf.md),
-  [release metrics](release-metrics.md), [finance-tools import](finance-tools-import.md)
+  [release metrics](release-metrics.md), [finance-tools import](finance-tools-import.md), [the site](ui.md)
 
 ## Goal
 
@@ -49,6 +49,9 @@ On pushes to `main` and on every pull request, with `contents: read`:
   `uv sync --locked`, `ruff check`, `ruff format --check`, `ty check`, `deptry .`, `pytest`. deptry fails on a
   dependency that is declared but not imported, or imported but not declared; it scans the package and `scripts/`
   (its default excludes `tests/`) and has no exceptions configured, because its first run found nothing.
+- **`ui`**, in `ui/`: Python 3.14 for the export, the Node line in `ui/.nvmrc` (24), Corepack's pnpm,
+  `pnpm install --frozen-lockfile`, then `pnpm check`, which exports the glossary, type-checks, builds the site and
+  tests it ([the site](ui.md)).
 - **`features`**: control-tower's released action (its ADR-0038), pinned by commit, which runs its `features.py` on
   Python 3.14 with `--root .`; the statements marked `untested` are a ratchet held in `features.toml` (none today).
 - **`secrets`**, pull requests only: the shared gitleaks action over the pull request's commits, base to head, with
@@ -67,7 +70,8 @@ On a published release, or by hand with a `tag` input; each job uploads its file
 
 ## Dependabot
 
-Weekly, on Mondays, for GitHub Actions and for uv.
+Weekly, on Mondays, for GitHub Actions, for uv and for npm in `/ui`. Major bumps of `@types/node` are ignored: it
+follows the Node line.
 
 ## Behaviour
 
@@ -76,6 +80,7 @@ Weekly, on Mondays, for GitHub Actions and for uv.
 - The package needs Python 3.14 or later: `tests/test_workflows.py::test_the_package_needs_python_3_14_or_later`
 - `import businessglossary` works without the `pdf` extra's reportlab: `tests/test_pdf_markup.py::test_core_import_does_not_load_reportlab`
 - CI runs ruff, ruff format, ty, deptry and pytest on Python 3.14 and 3.15 with the locked dependencies: `tests/test_workflows.py::test_ci_runs_ruff_ruff_format_ty_deptry_and_pytest_on_python_3_14_and_3_15_with_the_locked_dependencies`
+- CI checks, builds and tests the site on Node 24 with the locked dependencies: `tests/test_workflows.py::test_ci_checks_the_site_on_node_24_with_the_locked_dependencies`
 - CI fails when a tracked file belongs to no feature or a spec cites a test that does not exist: `tests/test_workflows.py::test_ci_checks_that_every_file_belongs_to_a_feature_and_every_citation_exists`
 - Every pull request's commits are scanned for secrets: `tests/test_workflows.py::test_every_pull_request_s_commits_are_scanned_for_secrets`
 - A published release gets its PDF, `metrics.json` and `sbom.cdx.json` attached: `tests/test_workflows.py::test_a_published_release_gets_its_pdf_metrics_and_sbom_attached`
@@ -85,7 +90,7 @@ Weekly, on Mondays, for GitHub Actions and for uv.
 - **`.python-version` is 3.15, not the 3.14 floor.** Local runs and the release jobs (whose setup-uv steps set no
   Python version) use 3.15, so the floor is exercised only by CI's 3.14 leg. The test suite passed on 3.15 locally
   on 2026-12-09 (111 passed).
-- **The workflows are not tested**; nothing in the suite checks them, and actionlint is not run.
+- **actionlint is not run.** The tests read the workflows as data; no test runs them.
 - **The `secrets` check is not required**: the design leaves a ruleset to control-tower's `github-config`.
 - **The PDF of an old tag is built with today's code**, so its look follows the default branch, not the tag
   ([release PDF](release-pdf.md)).
