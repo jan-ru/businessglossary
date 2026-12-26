@@ -12,10 +12,11 @@ does is described in [`docs/specs/ui.md`](../docs/specs/ui.md).
 
 ## Use
 
-Needs Node 24 and `uv` (the glossary is exported from the Python package in `..`). pnpm is the version that
-`package.json` pins, run through Corepack.
+Needs Node 26 and `uv` (the glossary is exported from the Python package in `..`). pnpm is the version that
+`package.json` pins, run through Corepack, which Node 26 does not bring.
 
 ```bash
+npm install --global corepack@0.37.0
 corepack enable
 pnpm install
 pnpm dev       # exports the glossary to src/lib/glossary.json, then starts Vite
