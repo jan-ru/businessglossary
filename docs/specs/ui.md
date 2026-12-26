@@ -1,7 +1,7 @@
 # The site: search and browse the glossary
 
 - **Date:** 2026-12-25
-- **Status:** built and checked in CI; not hosted yet (issue #80)
+- **Status:** built and checked in CI; published at <https://glossary.jrmuller.nl>
 - **Decision records:** none in this repository
 - **Code:** [`ui/src/routes/`](../../ui/src/routes), [`ui/src/lib/`](../../ui/src/lib),
   [`ui/scripts/tokens.ts`](../../ui/scripts/tokens.ts), [`ui/vite.config.ts`](../../ui/vite.config.ts)
@@ -23,7 +23,8 @@ pull requests on the YAML.
   `pnpm tokens` writes `ui/src/lib/tokens.css`, which is committed. `ui/NOTICE` credits the source.
 - **The site is for everyone.** Many sources are in jan-ru/finance-tools, a private repository. The site names them as
   text, marked "private", and does not link to them, so no reader is sent to a 404.
-- **No hosting yet.** Nothing deploys the site.
+- **Published by jan-ru/infra.** Its Deploy sites workflow, started by hand, builds a release of this repository and
+  puts it on Cloudflare Workers. A merge here changes nothing on the site.
 
 ## The pages
 
@@ -43,6 +44,7 @@ written `path::describe::it` from the repository root.
 
 - The build has a page for every term and every scheme: `ui/src/lib/site.test.ts::the built site::has a page for every term and every scheme`
 - A term's page links to each of its broader, narrower and related terms: `ui/src/lib/site.test.ts::the built site::links a term to its broader, narrower and related terms`
+- A term's IRI is the address of its page: `ui/src/lib/site.test.ts::the built site::has a term's page at the path of its IRI`
 - A term's page shows a property's name with spaces for its underscores: `ui/src/lib/site.test.ts::the built site::names a property in words`
 - A link to the private repository is recognised by its whole name: `ui/src/lib/links.test.ts::private links::are those to the private repository, and not to one whose name only starts the same`
 - A private source is named by its repository and path: `ui/src/lib/links.test.ts::private links::are named by repository and path`
@@ -71,4 +73,4 @@ written `path::describe::it` from the repository root.
 ## Out of scope
 
 - Editing terms, and any login or server.
-- Hosting the site.
+- Hosting the site: jan-ru/infra does.

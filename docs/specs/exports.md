@@ -19,8 +19,10 @@ semantic tooling SKOS, and documentation sites a Markdown page per scheme that t
 
 - **The JSON export does the graph work.** It adds `narrower` (the inverse of `broader`) and makes `related`
   symmetric, so a reader needs neither.
-- **JSON-LD is the same data as SKOS nodes**, with IRIs under `https://jan-ru.github.io/businessglossary/`
-  (`term/<id>`, `scheme/<id>`, and `vocab#` for the `bg:` terms SKOS lacks).
+- **JSON-LD is the same data as SKOS nodes**, with IRIs under `https://glossary.jrmuller.nl/`
+  (`term/<id>`, `scheme/<id>`, and `vocab#` for the `bg:` terms SKOS lacks). That is [the site](ui.md)'s address, so a
+  term's or scheme's IRI opens its page; there is no page for `vocab`. Up to v0.1.10 the IRIs were under
+  `https://jan-ru.github.io/businessglossary/`, where nothing was ever served.
 - **Markdown is one scheme per file and deterministic**: file order, no timestamp, no version, so a consumer can
   regenerate it in CI and fail on any difference. The other schemes are passed in only to resolve links.
 - **The command line validates first.** `validate` and `export` load the glossary, run `validate()`, and stop with

@@ -13,7 +13,8 @@ from typing import Any
 
 from businessglossary.model import Concept, Scheme, concepts_of
 
-BASE_IRI = "https://jan-ru.github.io/businessglossary/"
+# The site's address (ui/, deployed by jan-ru/infra), so a term's IRI opens its page.
+BASE_IRI = "https://glossary.jrmuller.nl/"
 SKOS_CONTEXT = {
     "skos": "http://www.w3.org/2004/02/skos/core#",
     "dcterms": "http://purl.org/dc/terms/",

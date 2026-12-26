@@ -3,6 +3,8 @@
 A business glossary modelled as SKOS concepts, kept as YAML in git, validated in CI and
 exported as JSON (for apps), JSON-LD (for semantic tooling) and Markdown (for docs).
 
+Search and browse it at <https://glossary.jrmuller.nl>.
+
 ## Layout
 
 | Path | What |
