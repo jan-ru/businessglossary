@@ -44,7 +44,10 @@ All three classes are frozen and refuse unknown keys (`extra="forbid"`).
   `default_language` and `definition_language` (two lowercase letters, default `en`), `imported_from`, `concepts`.
 - **`Concept`**: `id` (same slug pattern), `pref_label` per language, a non-empty `definition` (Markdown),
   `alt_labels`, `broader`, `related`, `group` (the heading it was listed under), `sources`, `matches`, `properties`,
-  `status` (`draft`, `approved` or `deprecated`; default `draft`) and `owner`.
+  `used_in`, `status` (`draft`, `approved` or `deprecated`; default `draft`) and `owner`. `used_in` says where a term
+  is meant to be used besides its business meaning: `architecture`, `code` and `reporting`. Left out, it is not judged
+  yet; `[]` means business meaning only; one or more values name the uses. An unknown or repeated value is refused,
+  and the values are kept in the order above, whatever the order in the YAML.
 - **`Match`**: a mapping to a term in an external vocabulary such as FINOS CDM. `type` is the SKOS mapping property
   (`exact`, `close`, `broad`, `narrow`, `related`); `url` must start with `http://` or `https://`; `id`, `version`,
   `license` (SPDX) are optional; `verbatim` says the definition is copied word for word from this term.
@@ -119,6 +122,8 @@ All three schemes but `investment` carry `imported_from`; `investment` was split
 - An `approved` concept without an owner is reported: `tests/test_glossary.py::test_approved_needs_owner`
 - A verbatim match needs a version and a license, and a concept may have only one: `tests/test_glossary.py::test_verbatim_match_needs_version_and_license_and_is_unique`
 - A match whose `url` is not http or https is refused by the model: `tests/test_glossary.py::test_match_url_must_be_http`
+- `used_in` is optional, `[]` differs from left out, and its values are kept in one order: `tests/test_glossary.py::test_used_in_is_optional_and_kept_in_one_order`
+- An unknown or repeated `used_in` value is refused by the model: `tests/test_glossary.py::test_used_in_refuses_an_unknown_and_a_repeated_use`
 - A bad language tag or a blank preferred label is reported: `tests/test_glossary.py::test_a_bad_language_tag_or_a_blank_preferred_label_is_reported`
 - `label` gives the label in the asked language and falls back to English; `concept` raises `KeyError` for an
   unknown id: `tests/test_glossary.py::test_lookup`

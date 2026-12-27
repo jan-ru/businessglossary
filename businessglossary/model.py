@@ -9,10 +9,10 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ID_PATTERN = r"^[a-z0-9]+(-[a-z0-9]+)*$"
 LANG_PATTERN = r"^[a-z]{2}$"
@@ -20,6 +20,7 @@ PIVOT_LANGUAGE = "en"  # every concept must carry a label in this language
 
 Status = Literal["draft", "approved", "deprecated"]
 MatchType = Literal["exact", "close", "broad", "narrow", "related"]  # the SKOS mapping properties
+UsedIn = Literal["architecture", "code", "reporting"]  # where a term is meant to be used, in this order
 
 
 def in_language[T](by_lang: Mapping[str, T], lang: str) -> T:
@@ -61,8 +62,18 @@ class Concept(BaseModel):
     sources: tuple[str, ...] = ()
     matches: tuple[Match, ...] = ()
     properties: dict[str, tuple[str, ...]] = Field(default_factory=dict)
+    used_in: tuple[UsedIn, ...] | None = None  # None: not judged yet; (): business meaning only
     status: Status = "draft"
     owner: str | None = None
+
+    @field_validator("used_in")
+    @classmethod
+    def _each_use_once_in_order(cls, value: tuple[UsedIn, ...] | None) -> tuple[UsedIn, ...] | None:
+        if value is None:
+            return None
+        if len(set(value)) != len(value):
+            raise ValueError("used_in names a use twice")
+        return tuple(use for use in get_args(UsedIn) if use in value)
 
     def label(self, lang: str = PIVOT_LANGUAGE) -> str:
         """The preferred label in ``lang``, or the English one when it has none in ``lang``."""

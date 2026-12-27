@@ -70,7 +70,7 @@ def test_a_scheme_file_with_a_space_and_a_non_ascii_name_loads(glossary_repo: Pa
     assert [s.id for s in release(glossary_repo, "v0.3.0").schemes] == ["e"]
 
 
-def test_the_diff_ignores_matches_properties_group_sources_and_owner():
+def test_the_diff_ignores_matches_properties_group_sources_owner_and_used_in():
     from businessglossary.model import Concept, Match, Scheme
 
     def one(term: Concept) -> tuple[Scheme, ...]:
@@ -84,6 +84,7 @@ def test_the_diff_ignores_matches_properties_group_sources_and_owner():
             "group": "G",
             "sources": ("finance-tools",),
             "owner": "someone",
+            "used_in": ("code",),
         }
     )
     assert diff(one(term), one(ignored)) == Change(added=(), removed=(), changed=())

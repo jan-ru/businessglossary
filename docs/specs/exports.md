@@ -35,8 +35,9 @@ semantic tooling SKOS, and documentation sites a Markdown page per scheme that t
 
 `{"schemes": [...], "concepts": [...]}`. Each scheme carries `id`, `title`, `description` and `imported_from` (not its
 languages). Each concept is the model's dump with `scheme` (its scheme id), `iri`, `narrower` (ids, in YAML order of
-the children) and `related` (sorted, symmetric) added. Called directly on a glossary that has not been validated, a
-`broader` or `related` id that names no concept raises `KeyError`.
+the children) and `related` (sorted, symmetric) added. `used_in` is a list, or `null` for a term not judged yet.
+Called directly on a glossary that has not been validated, a `broader` or `related` id that names no concept raises
+`KeyError`.
 
 ## SKOS JSON-LD (`to_jsonld`)
 
@@ -48,7 +49,9 @@ with `dcterms:title` (no description); then its concepts as `skos:Concept` nodes
 - `skos:broader` as written and `skos:related` made symmetric; no `skos:narrower`;
 - one `skos:<type>Match` per match, pointing at its `url`;
 - `dcterms:source`: the concept's `sources`, plus a verbatim match's `url` if it is not already among them;
-  `bg:definitionLicense`: the verbatim match's license.
+  `bg:definitionLicense`: the verbatim match's license;
+- `bg:usedIn`, one string per `used_in` value. It is left out when there are no values, so "not judged" and "business
+  meaning only" look the same here; the JSON export tells them apart.
 
 `group`, `properties` and `owner` are not exported to JSON-LD.
 
@@ -67,8 +70,8 @@ The page is:
 Labels and titles are in the scheme's `default_language`, falling back to English and then to any label. Each term has
 an `<a id>` anchor equal to its id, its other-language labels in italics, the definition as written, a credit line
 for a verbatim match, then a bullet list: Also (alt labels), Broader, Narrower, Related (symmetric), each property,
-Matches, Sources and Status (with the owner). A link to a term in the same scheme is an anchor link; a link into
-another scheme is plain text naming that scheme.
+Matches, Sources, Used in (the `used_in` values, left out when there are none) and Status (with the owner). A link to
+a term in the same scheme is an anchor link; a link into another scheme is plain text naming that scheme.
 
 ## The command line (`python -m businessglossary`)
 
@@ -93,6 +96,8 @@ another scheme is plain text naming that scheme.
 - The JSON-LD export has a `skos:ConceptScheme` node and `skos:Concept` nodes with language-tagged preferred labels: `tests/test_glossary.py::test_jsonld_is_skos`
 - Matches become `skos:<type>Match` links; a verbatim match adds its URL to `dcterms:source` and its license as
   `bg:definitionLicense`; the JSON export keeps the match as written: `tests/test_glossary.py::test_matches_in_jsonld_and_markdown`
+- `used_in` is a list or `null` in the JSON export, `bg:usedIn` in JSON-LD and a "Used in" line before Status in
+  Markdown; the last two leave it out when there are no values: `tests/test_glossary.py::test_used_in_in_the_exports`
 - Markdown renders one scheme: the generator comment, the title, group headings with "Other" for ungrouped terms,
   anchors, labels in the scheme's language, anchor links within the scheme, plain-text links naming another scheme,
   the inverse `narrower`, properties, and no terms of other schemes; two renders are equal: `tests/test_glossary.py::test_markdown_renders_one_scheme`

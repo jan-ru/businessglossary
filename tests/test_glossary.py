@@ -229,3 +229,26 @@ def test_other_is_placed_where_the_first_ungrouped_term_is():
     )
     md = to_markdown(schemes, "s")
     assert md.index("## First") < md.index("## Other") < md.index("## Last")
+
+
+def test_used_in_is_optional_and_kept_in_one_order():
+    assert concept("a").used_in is None  # not judged yet
+    assert concept("a", used_in=()).used_in == ()  # judged: business meaning only
+    assert concept("a", used_in=("reporting", "architecture")).used_in == ("architecture", "reporting")
+
+
+@pytest.mark.parametrize("bad", [("definition",), ("code", "code")])
+def test_used_in_refuses_an_unknown_and_a_repeated_use(bad: tuple[str, ...]):
+    with pytest.raises(ValueError, match="used_in"):
+        concept("a", used_in=bad)
+
+
+def test_used_in_in_the_exports():
+    schemes = scheme(concept("a", used_in=("reporting", "code")), concept("b", used_in=()), concept("c"))
+    assert [c["used_in"] for c in to_json(schemes)["concepts"]] == [["code", "reporting"], [], None]
+    a, b, c = (n for n in to_jsonld(schemes)["@graph"] if n["@type"] == "skos:Concept")
+    assert a["bg:usedIn"] == ["code", "reporting"]
+    assert "bg:usedIn" not in b and "bg:usedIn" not in c
+    md = to_markdown(schemes, "s")
+    assert "- **Used in:** code, reporting\n- **Status:** draft" in md
+    assert md.count("Used in") == 1  # nothing for `[]` or a term not judged yet
