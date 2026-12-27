@@ -72,6 +72,8 @@ def to_markdown(schemes: tuple[Scheme, ...], scheme_id: str, *, title: bool = Tr
             facts.append(("Matches", "; ".join(f"{m.type}: {_match_ref(m)}" for m in c.matches)))
         if c.sources:
             facts.append(("Sources", ", ".join(f"<{s}>" for s in c.sources)))
+        if c.used_in:
+            facts.append(("Used in", ", ".join(c.used_in)))
         facts.append(("Status", c.status + (f" (owner: {c.owner})" if c.owner else "")))
         lines += [f"- **{name}:** {value}" for name, value in facts]
         return [*lines, ""]

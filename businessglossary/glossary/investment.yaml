@@ -22,6 +22,7 @@ concepts:
     - DueDiligenceStarted
     - InvestmentApproved
     - InvestmentRejected
+  used_in: [architecture, code, reporting]
 - id: position
   pref_label:
     en: Position
@@ -34,6 +35,7 @@ concepts:
     - PositionIncreased
     - PositionReduced
     - PositionClosed
+  used_in: [architecture, code, reporting]
 - id: custodian
   pref_label:
     en: Custodian
@@ -55,3 +57,4 @@ concepts:
   properties:
     relationship:
     - A Legal Entity has one or more Custodians (`LegalEntity 1 --< Custodian`).
+  used_in: [architecture, code, reporting]

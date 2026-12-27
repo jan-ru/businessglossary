@@ -97,6 +97,8 @@ def _concept_node(c: Concept, scheme: Scheme, related: list[str]) -> dict[str, A
         node["skos:broader"] = [{"@id": _concept_iri(b)} for b in c.broader]
     if related:
         node["skos:related"] = [{"@id": _concept_iri(r)} for r in related]
+    if c.used_in:
+        node["bg:usedIn"] = list(c.used_in)
     for m in c.matches:
         node.setdefault(f"skos:{m.type}Match", []).append({"@id": m.url})
     verbatim = next((m for m in c.matches if m.verbatim), None)

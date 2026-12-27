@@ -17,6 +17,7 @@ concepts:
     - ApprovalRequested
     - ApprovalGranted
     - ApprovalRejected
+  used_in: [architecture, code]
 - id: projection
   pref_label:
     en: Projection
@@ -27,6 +28,7 @@ concepts:
     - DuckDB Analytics
     - Evidence Dashboards
     - BPMN Runtime
+  used_in: [architecture, code]
 - id: governance
   pref_label:
     en: Governance
@@ -47,6 +49,7 @@ concepts:
   - budget
   - approval
   - risk
+  used_in: [architecture]
 - id: control
   pref_label:
     en: Control
@@ -79,6 +82,7 @@ concepts:
     - ControlEvaluated
     - LimitBreached
     - BreachRemediated
+  used_in: [architecture, code, reporting]
 - id: budget
   pref_label:
     en: Budget
@@ -95,6 +99,7 @@ concepts:
     events:
     - BudgetProposed
     - BudgetApproved
+  used_in: [architecture, code, reporting]
 - id: policy
   pref_label:
     en: Policy
@@ -112,6 +117,7 @@ concepts:
   properties:
     events:
     - PolicyApproved
+  used_in: [architecture, code, reporting]
 - id: procedure
   pref_label:
     en: Procedure
@@ -132,6 +138,7 @@ concepts:
   properties:
     events:
     - ProcedureApproved
+  used_in: [architecture, code, reporting]
 - id: objective
   pref_label:
     en: Objective
@@ -149,6 +156,7 @@ concepts:
   properties:
     events:
     - ObjectiveSet
+  used_in: [architecture, code, reporting]
 - id: risk
   pref_label:
     en: Risk
@@ -188,6 +196,7 @@ concepts:
   related:
   - risk-appetite
   - control
+  used_in: [architecture, code, reporting]
 - id: risk-appetite
   pref_label:
     en: Risk Appetite
@@ -199,6 +208,7 @@ concepts:
     `RiskAppetiteSet`.
   sources:
   - https://github.com/jan-ru/finance-tools/blob/main/a-bos/docs/adr/ADR-0007-Risk-Cycle.md
+  used_in: [code, reporting]
 - id: key-indicators-kri-kci-kpi
   pref_label:
     en: Key Indicators (KRI / KCI / KPI)
@@ -221,6 +231,7 @@ concepts:
       operations.
   sources:
   - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0119-a-kci-breach-lasts-until-its-resolution-is-recorded.md
+  used_in: [code, reporting]
 - id: policy-register
   pref_label:
     en: Policy register
@@ -237,6 +248,7 @@ concepts:
   - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0116-policies-and-procedures-in-the-policy-register.md
   - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0117-control-schedule-in-the-policy-register.md
   - https://github.com/jan-ru/a-bos-effect/blob/main/src/Register.ts
+  used_in: [architecture, code]
 - id: evidence-store
   pref_label:
     en: Evidence store
@@ -250,6 +262,7 @@ concepts:
   sources:
   - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0115-control-evidence-store.md
   - https://github.com/jan-ru/a-bos-effect/blob/main/src/Store.ts
+  used_in: [architecture, code]
 - id: correction
   pref_label:
     en: Correction
@@ -261,6 +274,7 @@ concepts:
   - evidence-store
   sources:
   - https://github.com/jan-ru/a-bos-effect/blob/main/src/Store.ts
+  used_in: [code]
 - id: control-run
   pref_label:
     en: Control run
@@ -276,6 +290,7 @@ concepts:
   sources:
   - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0117-control-schedule-in-the-policy-register.md
   - https://github.com/jan-ru/a-bos-effect/blob/main/src/Status.ts
+  used_in: [architecture, code, reporting]
 - id: run-state
   pref_label:
     en: Run state
@@ -289,6 +304,7 @@ concepts:
   - due-by-date
   sources:
   - https://github.com/jan-ru/a-bos-effect/blob/main/src/Status.ts
+  used_in: [code, reporting]
 - id: due-by-date
   pref_label:
     en: Due-by date
@@ -302,6 +318,7 @@ concepts:
   - run-state
   sources:
   - https://github.com/jan-ru/a-bos-effect/blob/main/src/Status.ts
+  used_in: [code, reporting]
 - id: linked-date
   pref_label:
     en: Linked date
@@ -312,6 +329,7 @@ concepts:
   - control-run
   sources:
   - https://github.com/jan-ru/a-bos-effect/blob/main/src/Register.ts
+  used_in: [code]
 - id: status-snapshot
   pref_label:
     en: Status snapshot
@@ -327,6 +345,7 @@ concepts:
   - kci-breach
   sources:
   - https://github.com/jan-ru/a-bos-effect/blob/main/src/Status.ts
+  used_in: [code, reporting]
 - id: kci-breach
   pref_label:
     en: KCI breach
@@ -344,6 +363,7 @@ concepts:
   properties:
     events:
     - KCIBreached
+  used_in: [code, reporting]
 - id: breach-resolution
   pref_label:
     en: Breach resolution
@@ -360,6 +380,7 @@ concepts:
   properties:
     events:
     - BreachResolved
+  used_in: [code, reporting]
 - id: gross-net-rating
   pref_label:
     en: Gross / net rating
@@ -377,6 +398,7 @@ concepts:
   sources:
   - https://github.com/jan-ru/finance-tools/blob/main/a-bos/docs/adr/ADR-0007-Risk-Cycle.md
   - https://github.com/jan-ru/a-bos-effect/blob/main/src/Risks.ts
+  used_in: [code, reporting]
 - id: unsupported-net-rating
   pref_label:
     en: Unsupported net rating
@@ -389,6 +411,7 @@ concepts:
   sources:
   - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0119-a-kci-breach-lasts-until-its-resolution-is-recorded.md
   - https://github.com/jan-ru/a-bos-effect/blob/main/src/Risks.ts
+  used_in: [code, reporting]
 - id: risk-scale
   pref_label:
     en: Risk scale
@@ -399,6 +422,7 @@ concepts:
   - gross-net-rating
   sources:
   - https://github.com/jan-ru/a-bos-effect/blob/main/src/Register.ts
+  used_in: [code]
 - id: tax-control-checks
   pref_label:
     en: Filing / payment / year-end check
@@ -411,6 +435,7 @@ concepts:
   - control
   sources:
   - https://github.com/jan-ru/a-bos-effect/blob/main/processes/README.md
+  used_in: [code, reporting]
 - id: process-model
   pref_label:
     en: Process model (BPMN)
@@ -424,6 +449,7 @@ concepts:
   sources:
   - https://github.com/jan-ru/finance-tools/blob/main/a-bos/docs/adr/ADR-0008-Process-Model-And-Activity-Identity.md
   - https://github.com/jan-ru/a-bos-effect/blob/main/processes/README.md
+  used_in: [architecture, code]
 - id: process-state
   pref_label:
     en: Process state
@@ -434,6 +460,7 @@ concepts:
   related:
   - process-model
   - pseudonymous-client-id
+  used_in: [architecture, code, reporting]
 - id: pseudonymous-client-id
   pref_label:
     en: Pseudonymous client ID
@@ -445,6 +472,7 @@ concepts:
   - process-state
   sources:
   - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0088-client-data-outside-the-repository.md
+  used_in: [code]
 - id: mission
   pref_label:
     en: Mission
@@ -455,6 +483,7 @@ concepts:
   - vision
   sources:
   - https://github.com/jan-ru/a-bos-effect/blob/main/web/Frontmatter.ts
+  used_in: []
 - id: vision
   pref_label:
     en: Vision
@@ -465,6 +494,7 @@ concepts:
   - mission
   sources:
   - https://github.com/jan-ru/a-bos-effect/blob/main/web/Frontmatter.ts
+  used_in: []
 - id: review-date
   pref_label:
     en: Review date
@@ -473,6 +503,7 @@ concepts:
     part of its front-matter with title, type, owner and version.
   sources:
   - https://github.com/jan-ru/a-bos-effect/blob/main/web/Frontmatter.ts
+  used_in: [code, reporting]
 - id: adr
   pref_label:
     en: ADR
@@ -482,6 +513,7 @@ concepts:
   alt_labels:
     en:
     - Architecture Decision Record
+  used_in: []
 - id: reference-repository-document
   pref_label:
     en: Reference / repository document
@@ -491,3 +523,4 @@ concepts:
     under `adr/`, `processes/` or `policies/`.
   sources:
   - https://github.com/jan-ru/a-bos-effect/blob/main/web/ExternalDocuments.ts
+  used_in: [code]

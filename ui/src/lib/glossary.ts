@@ -4,6 +4,7 @@ import data from './glossary.json';
 
 export type Status = 'draft' | 'approved' | 'deprecated';
 export type MatchType = 'exact' | 'close' | 'broad' | 'narrow' | 'related';
+export type UsedIn = 'architecture' | 'code' | 'reporting';
 
 export interface Match {
 	type: MatchType;
@@ -36,6 +37,8 @@ export interface Concept {
 	sources: string[];
 	matches: Match[];
 	properties: Record<string, string[]>;
+	/** Where the term is meant to be used; `null` is not judged yet, `[]` is business meaning only. */
+	used_in: UsedIn[] | null;
 	status: Status;
 	owner: string | null;
 }
@@ -56,5 +59,9 @@ export const secondaryLabels = (c: Concept) =>
 
 /** A property's key as shown: underscores become spaces. */
 export const propertyName = (key: string) => key.replaceAll('_', ' ');
+
+/** The uses as shown, in the order of the export. */
+export const uses: Record<UsedIn, string> = { architecture: 'Architecture', code: 'Code', reporting: 'Reporting' };
+export const useLabels = (c: Concept) => (c.used_in ?? []).map((use) => uses[use]);
 
 export const schemeTitle = (s: Scheme) => s.title.en ?? s.id;

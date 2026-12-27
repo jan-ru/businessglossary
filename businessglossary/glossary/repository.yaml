@@ -18,6 +18,7 @@ concepts:
   properties:
     source_text:
     - ADR-050
+  used_in: []
 - id: standalone-package
   pref_label:
     en: standalone package
@@ -31,6 +32,7 @@ concepts:
   properties:
     source_text:
     - ADR-081
+  used_in: []
 - id: pnpm-workspace
   pref_label:
     en: pnpm workspace
@@ -44,6 +46,7 @@ concepts:
   properties:
     source_text:
     - ADR-124 §3
+  used_in: []
 - id: product-system
   pref_label:
     en: product system
@@ -62,6 +65,7 @@ concepts:
   properties:
     source_text:
     - ADR-074, workspace.dsl, mission.md, ADR-073
+  used_in: [architecture]
 - id: shared-substrate
   pref_label:
     en: shared substrate
@@ -76,6 +80,7 @@ concepts:
   properties:
     source_text:
     - ADR-074, DAG
+  used_in: [architecture]
 - id: constellation-of-apps
   pref_label:
     en: constellation of apps
@@ -89,6 +94,7 @@ concepts:
   properties:
     source_text:
     - ADR-074
+  used_in: []
 - id: c4-model
   pref_label:
     en: C4 model
@@ -102,6 +108,7 @@ concepts:
   properties:
     source_text:
     - workspace.dsl
+  used_in: []
 - id: src-layout
   pref_label:
     en: src layout
@@ -118,6 +125,7 @@ concepts:
   properties:
     source_text:
     - '#1452, top_level_names.py'
+  used_in: []
 - id: top-level-name-clash
   pref_label:
     en: top-level name clash
@@ -132,6 +140,7 @@ concepts:
   properties:
     source_text:
     - top_level_names.py
+  used_in: []
 - id: client
   pref_label:
     en: client
@@ -145,6 +154,7 @@ concepts:
   properties:
     source_text:
     - clients/README.md
+  used_in: [architecture, code]
 - id: reader-ir-writer
   pref_label:
     en: Reader → IR → Writer
@@ -159,6 +169,7 @@ concepts:
   properties:
     source_text:
     - ADR-056
+  used_in: [architecture, code]
 - id: ir
   pref_label:
     en: IR
@@ -171,6 +182,7 @@ concepts:
   properties:
     source_text:
     - ADR-056
+  used_in: [architecture, code]
 - id: connector
   pref_label:
     en: connector
@@ -186,6 +198,7 @@ concepts:
   properties:
     source_text:
     - connectors/README.md § Where connector code lives
+  used_in: [architecture, code]
 - id: function-primary-style
   pref_label:
     en: function-primary style
@@ -198,6 +211,7 @@ concepts:
   properties:
     source_text:
     - CLAUDE.md § Conventions
+  used_in: []
 - id: observe-only
   pref_label:
     en: observe-only
@@ -210,6 +224,7 @@ concepts:
   properties:
     source_text:
     - cockpit/README.md
+  used_in: []
 - id: logging-chain
   pref_label:
     en: logging chain
@@ -223,6 +238,7 @@ concepts:
   properties:
     source_text:
     - LOGGING.md
+  used_in: [code]
 - id: gates
   pref_label:
     en: gates
@@ -236,6 +252,7 @@ concepts:
   properties:
     source_text:
     - scripts/gates.sh
+  used_in: []
 - id: affected-subset
   pref_label:
     en: affected subset
@@ -248,6 +265,7 @@ concepts:
   properties:
     source_text:
     - affected_test_packages.py
+  used_in: []
 - id: repo-check
   pref_label:
     en: repo check
@@ -262,6 +280,7 @@ concepts:
   properties:
     source_text:
     - scripts/checks.py
+  used_in: [code]
 - id: ratchet
   pref_label:
     en: ratchet
@@ -275,6 +294,7 @@ concepts:
   properties:
     source_text:
     - check_dead_code.py
+  used_in: []
 - id: rank-a
   pref_label:
     en: rank A
@@ -288,6 +308,7 @@ concepts:
   properties:
     source_text:
     - check_maintainability.py
+  used_in: []
 - id: quality-snapshot
   pref_label:
     en: quality snapshot
@@ -301,6 +322,7 @@ concepts:
   properties:
     source_text:
     - docs/quality/README.md
+  used_in: [reporting]
 - id: generated-block
   pref_label:
     en: generated block
@@ -315,6 +337,7 @@ concepts:
   properties:
     source_text:
     - quality_docs.py
+  used_in: [code]
 - id: preflight
   pref_label:
     en: preflight
@@ -328,6 +351,7 @@ concepts:
   properties:
     source_text:
     - scripts/preflight.sh
+  used_in: []
 - id: guard-self-tests
   pref_label:
     en: guard self-tests
@@ -341,6 +365,7 @@ concepts:
   properties:
     source_text:
     - test_guards.sh
+  used_in: []
 - id: refactor-gate
   pref_label:
     en: refactor gate
@@ -354,6 +379,7 @@ concepts:
   properties:
     source_text:
     - skill
+  used_in: []
 - id: builder-skeptic
   pref_label:
     en: builder / skeptic
@@ -367,6 +393,7 @@ concepts:
   properties:
     source_text:
     - skill
+  used_in: []
 - id: proven-by-mutation
   pref_label:
     en: proven by mutation
@@ -379,6 +406,7 @@ concepts:
   properties:
     source_text:
     - CLAUDE.md § Testing Conventions
+  used_in: []
 - id: ruleset-floor
   pref_label:
     en: ruleset floor
@@ -392,6 +420,7 @@ concepts:
   properties:
     source_text:
     - ADR-051
+  used_in: []
 - id: calver-tag
   pref_label:
     en: CalVer tag
@@ -405,6 +434,7 @@ concepts:
   properties:
     source_text:
     - RELEASING.md
+  used_in: []
 - id: release-train
   pref_label:
     en: release train
@@ -417,6 +447,7 @@ concepts:
   properties:
     source_text:
     - ADR-073
+  used_in: []
 - id: finance-train
   pref_label:
     en: finance train
@@ -430,6 +461,7 @@ concepts:
   properties:
     source_text:
     - ADR-073
+  used_in: []
 - id: education-train
   pref_label:
     en: education train
@@ -442,6 +474,7 @@ concepts:
   properties:
     source_text:
     - ADR-073
+  used_in: []
 - id: train-boundary
   pref_label:
     en: train boundary
@@ -455,6 +488,7 @@ concepts:
   properties:
     source_text:
     - train_isolation.py
+  used_in: []
 - id: release-pr
   pref_label:
     en: release PR
@@ -468,6 +502,7 @@ concepts:
   properties:
     source_text:
     - RELEASING.md
+  used_in: []
 - id: coverage-at-the-tag
   pref_label:
     en: coverage at the tag
@@ -482,6 +517,7 @@ concepts:
   properties:
     source_text:
     - RELEASING.md § 3c
+  used_in: [reporting]
 - id: coverage-asset
   pref_label:
     en: coverage asset
@@ -496,6 +532,7 @@ concepts:
   properties:
     source_text:
     - RELEASING.md § 1b, 3c
+  used_in: [reporting]
 - id: metrics-json
   pref_label:
     en: metrics.json
@@ -510,6 +547,7 @@ concepts:
   properties:
     source_text:
     - RELEASING.md § 3c
+  used_in: [architecture, code, reporting]
 - id: data-only
   pref_label:
     en: data only
@@ -523,6 +561,7 @@ concepts:
   properties:
     source_text:
     - coverage.py
+  used_in: []
 - id: ghcr-image
   pref_label:
     en: GHCR image
@@ -537,6 +576,7 @@ concepts:
   properties:
     source_text:
     - publish-images.yml
+  used_in: [architecture]
 - id: release-image-tag
   pref_label:
     en: release image tag
@@ -550,6 +590,7 @@ concepts:
   properties:
     source_text:
     - deploy/README.md
+  used_in: []
 - id: deploy-compose
   pref_label:
     en: deploy compose
@@ -564,6 +605,7 @@ concepts:
   properties:
     source_text:
     - deploy/README.md
+  used_in: []
 - id: cutover
   pref_label:
     en: cutover
@@ -577,6 +619,7 @@ concepts:
   properties:
     source_text:
     - deploy/README.md § Cutover
+  used_in: []
 - id: rollback
   pref_label:
     en: rollback
@@ -590,6 +633,7 @@ concepts:
   properties:
     source_text:
     - deploy/README.md § Rollback
+  used_in: []
 - id: production-environment
   pref_label:
     en: production environment
@@ -603,6 +647,7 @@ concepts:
   properties:
     source_text:
     - deploy/README.md § Cutover
+  used_in: [architecture]
 - id: overview-pdf
   pref_label:
     en: overview PDF
@@ -616,6 +661,7 @@ concepts:
   properties:
     source_text:
     - RELEASING.md § 3b
+  used_in: [architecture, reporting]
 - id: repo-config
   pref_label:
     en: repo config
@@ -628,6 +674,7 @@ concepts:
   group: control-tower
   sources:
   - https://github.com/jan-ru/control-tower/blob/main/docs/adr/0012-github-config-as-code.md
+  used_in: [architecture, code]
 - id: config-drift
   pref_label:
     en: drift
@@ -638,6 +685,7 @@ concepts:
   group: control-tower
   sources:
   - https://github.com/jan-ru/control-tower/blob/main/github-config/README.md
+  used_in: [code]
 - id: delegation
   pref_label:
     en: delegation
@@ -650,6 +698,7 @@ concepts:
   group: control-tower
   sources:
   - https://github.com/jan-ru/control-tower/blob/main/docs/policies/delegations.md
+  used_in: []
 - id: feature-registry
   pref_label:
     en: feature registry
@@ -658,6 +707,7 @@ concepts:
   group: control-tower
   sources:
   - https://github.com/jan-ru/control-tower/blob/main/docs/adr/0016-feature-registry.md
+  used_in: [code]
 - id: made-up-data
   pref_label:
     en: made-up data
@@ -669,3 +719,4 @@ concepts:
   group: control-tower
   sources:
   - https://github.com/jan-ru/finance-tools/blob/main/docs/adr/workspace/0088-client-data-outside-the-repository.md
+  used_in: []

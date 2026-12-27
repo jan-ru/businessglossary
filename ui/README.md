@@ -6,9 +6,9 @@ does is described in [`docs/specs/ui.md`](../docs/specs/ui.md).
 
 | Route | What |
 |---|---|
-| `/` | Search over labels (all languages), alt labels and definitions; filter by scheme. `?q=` and `?scheme=` deep-link |
+| `/` | Search over labels (all languages), alt labels and definitions; filter by scheme and by use. `?q=`, `?scheme=` and `?used_in=` deep-link |
 | `/scheme/<id>` | One scheme, its terms grouped under their headings |
-| `/term/<id>` | One term: labels, definition (Markdown), broader / narrower / related, matches, sources, properties |
+| `/term/<id>` | One term: labels, definition (Markdown), broader / narrower / related, matches, sources, properties, uses |
 
 ## Use
 

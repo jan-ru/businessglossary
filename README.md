@@ -5,6 +5,20 @@ exported as JSON (for apps), JSON-LD (for semantic tooling) and Markdown (for do
 
 Search and browse it at <https://glossary.jrmuller.nl>.
 
+## What the glossary is for
+
+Every term has a business meaning: its definition. Many are also meant to be used elsewhere, and `used_in` says where:
+
+| Use | The term is |
+|---|---|
+| `architecture` | An element of an architecture model: a system, a component, a store, an external party, a process or a business object |
+| `code` | The name of a type, module, function, field or setting |
+| `reporting` | A statement, section, line, column or measure in a report or dashboard, or an entity or field of the data behind it |
+
+An empty list means that the term is explained but not meant to be used elsewhere, such as a law. A term without the
+field has not been judged yet (`null` in the JSON). The field records intended use, not where a term is used today
+([ADR-0001](docs/adr/0001-used-in-records-intended-use.md)).
+
 ## Layout
 
 | Path | What |
@@ -21,6 +35,7 @@ Search and browse it at <https://glossary.jrmuller.nl>.
 | `scripts/import_finance_tools.py` | One-off migration from the finance-tools Markdown glossaries |
 | `scripts/release_metrics.py` | Writes a release's `metrics.json` (see [Release assets](#release-assets)) |
 | `features.toml` | The feature registry: every tracked file belongs to a feature (checked in CI) |
+| `docs/adr/` | The design decisions |
 | `docs/specs/` | One as-built spec per feature, each statement citing its tests |
 | `CONTRIBUTING.md` | How to contribute |
 
@@ -116,6 +131,7 @@ To build the PDF locally, from a checkout with its tags:
     license: Apache-2.0       # SPDX id; with version, required when verbatim
     verbatim: true            # the definition is copied word-for-word; exports credit it
   properties: {states: [...], events: [...]}   # domain attributes SKOS has no slot for
+  used_in: [reporting]        # any of architecture, code, reporting; [] = business meaning only (ADR-0001)
   status: draft               # draft | approved | deprecated (approved needs an owner; deprecated retires a released id, never delete it)
   owner: ...
 ```

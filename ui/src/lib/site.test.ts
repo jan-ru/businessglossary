@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { concepts, propertyName, schemes } from './glossary.js';
+import { concepts, propertyName, schemes, useLabels, uses } from './glossary.js';
 
 /** The built page at a path; `pnpm check` builds before it tests. */
 const file = (path: string) => new URL(`../../build/${path}.html`, import.meta.url);
@@ -45,6 +45,34 @@ describe('the built site', () => {
 			expect(html, id).toContain(`>${propertyName(key)}</dt>`);
 			expect(html, id).not.toContain(`>${key}</dt>`);
 		}
+	});
+
+	it("says on a term's page where the term is meant to be used", () => {
+		expect(concepts.some((c) => c.used_in?.length === 0)).toBe(true);
+		const wrong = concepts.filter((c) => {
+			const html = readFileSync(file(`term/${c.id}`), 'utf8');
+			const row = /<dt>Used in<\/dt>\s*<dd>([^<]*)<\/dd>/.exec(html)?.[1];
+			return row !== (c.used_in === null ? undefined : useLabels(c).join(', ') || 'Business meaning only');
+		});
+		expect(wrong.map((c) => c.id)).toEqual([]);
+	});
+
+	it('shows the uses of each term, and a filter on them, on the home page', () => {
+		const html = readFileSync(file('index'), 'utf8');
+		expect(concepts.some((c) => useLabels(c).length > 0)).toBe(true);
+		const wrong = concepts.filter((c) => {
+			const start = html.search(new RegExp(`href="[^"]*/term/${c.id}"`));
+			const item = html.slice(start, html.indexOf('</li>', start));
+			const shown = [...item.matchAll(/<span class="use">([^<]*)<\/span>/g)].map((m) => m[1]);
+			// Tags removed, not replaced, so only the spaces in the page's own text keep the words apart.
+			const text = item.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+			const labelled = useLabels(c).length
+				? text.includes(`Used in: ${useLabels(c).join(' ')}`)
+				: !text.includes('Used in:');
+			return start < 0 || shown.join() !== useLabels(c).join() || !labelled;
+		});
+		expect(wrong.map((c) => c.id)).toEqual([]);
+		for (const [use, name] of Object.entries(uses)) expect(html).toContain(`<option value="${use}">${name}</option>`);
 	});
 
 	it('has a page for an address that does not exist', () => {
