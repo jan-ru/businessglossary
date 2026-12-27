@@ -46,7 +46,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: ui/.nvmrc
-      # Corepack, bundled with Node 24, runs the pnpm that package.json's packageManager field pins.
+      # Corepack, which Node no longer brings, runs the pnpm that package.json's packageManager field pins.
+      - run: npm install --global --ignore-scripts corepack@0.37.0
       - run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm check

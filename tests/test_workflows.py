@@ -40,13 +40,18 @@ def test_ci_runs_ruff_ruff_format_ty_deptry_and_pytest_on_python_3_14_and_3_15_w
     ]
 
 
-def test_ci_checks_the_site_on_node_24_with_the_locked_dependencies():
+def test_ci_checks_the_site_on_node_26_with_the_locked_dependencies():
     ui = workflow("main.yml")["jobs"]["ui"]
     assert ui["defaults"]["run"]["working-directory"] == "ui"
     node = next(s for s in ui["steps"] if s.get("uses", "").startswith("actions/setup-node@"))
     assert node["with"] == {"node-version-file": "ui/.nvmrc"}
-    assert (ROOT / "ui" / ".nvmrc").read_text(encoding="utf-8").strip() == "24"
-    assert runs(ui) == ["corepack enable", "pnpm install --frozen-lockfile", "pnpm check"]
+    assert (ROOT / "ui" / ".nvmrc").read_text(encoding="utf-8").strip() == "26"
+    assert runs(ui) == [
+        "npm install --global --ignore-scripts corepack@0.37.0",
+        "corepack enable",
+        "pnpm install --frozen-lockfile",
+        "pnpm check",
+    ]
     check = json.loads((ROOT / "ui" / "package.json").read_text(encoding="utf-8"))["scripts"]["check"]
     assert check.index("svelte-check") < check.index("vite build") < check.index("vitest run")
 

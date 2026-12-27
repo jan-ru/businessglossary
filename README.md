@@ -48,7 +48,7 @@ uses 3.15 locally.
 
 - `test`: `uv sync --locked`, ruff (check and format), ty, deptry (no unused or undeclared dependencies) and
   pytest, on Python 3.14 and 3.15.
-- `ui`: in `ui/`, `pnpm check` (export, type check, build and tests) on Node 24.
+- `ui`: in `ui/`, `pnpm check` (export, type check, build and tests) on Node 26.
 - `features`: [jan-ru/control-tower](https://github.com/jan-ru/control-tower)'s `features.py`
   checks that `features.toml` owns every tracked file and that every spec statement cites a test
   that exists. See [CONTRIBUTING.md](CONTRIBUTING.md) to run it locally.
