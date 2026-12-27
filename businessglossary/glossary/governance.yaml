@@ -156,7 +156,7 @@ concepts:
   properties:
     events:
     - ObjectiveSet
-  used_in: [architecture, code]
+  used_in: [architecture, code, reporting]
 - id: risk
   pref_label:
     en: Risk
