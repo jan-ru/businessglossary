@@ -4,8 +4,9 @@
 - **Status:** implemented and in use; finance-tools reads its glossary pages from a pinned release of this package
   (finance-tools ADR-128, as the README says). The packaged glossary holds 147 terms in 4 schemes, every one of them
   `draft`, with no owner and no external-vocabulary match. Describes the code at `e87b6e6`
-- **Decision records:** none in this repository. `validate.py` cites finance-tools ADR-127 section 4 and ADR-129
-  section 3 for the shared-label rule; the README's "Term shape" and "Seeded content" sections record the rest
+- **Decision records:** [ADR-0001](../adr/0001-used-in-records-intended-use.md) on `used_in`. `validate.py` cites
+  finance-tools ADR-127 section 4 and ADR-129 section 3 for the shared-label rule; the README's "Term shape" and
+  "Seeded content" sections record the rest
 - **Code:** [`model.py`](../../businessglossary/model.py), [`validate.py`](../../businessglossary/validate.py),
   [`lookup.py`](../../businessglossary/lookup.py), [`__init__.py`](../../businessglossary/__init__.py), the data in
   [`glossary/`](../../businessglossary/glossary/)

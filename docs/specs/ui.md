@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-25
 - **Status:** built and checked in CI; published at <https://glossary.jrmuller.nl>
-- **Decision records:** none in this repository
+- **Decision records:** [ADR-0001](../adr/0001-used-in-records-intended-use.md)
 - **Code:** [`ui/src/routes/`](../../ui/src/routes), [`ui/src/lib/`](../../ui/src/lib),
   [`ui/scripts/tokens.ts`](../../ui/scripts/tokens.ts), [`ui/vite.config.ts`](../../ui/vite.config.ts)
 - **Related:** [exports](exports.md) (the JSON the site is built from), [glossary](glossary.md),
