@@ -32,7 +32,8 @@
 
 <svelte:head><title>Business glossary</title></svelte:head>
 
-<h1 class="visually-hidden">Business glossary</h1>
+<h1>Business glossary</h1>
+<p>The business terms our projects share: what each one means, and where it is used.</p>
 
 <div class="search">
 	<!-- svelte-ignore a11y_autofocus (searching is what this page is for) -->
