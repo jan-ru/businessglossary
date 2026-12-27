@@ -86,12 +86,15 @@ refuses it ([exports](exports.md)). A file that does not load raises.
 
 | File | Scheme | Terms | Default language |
 |---|---|---|---|
-| `accounting-planning.yaml` | Accounting and Planning (Dutch GAAP and RGS) | 59 | `nl` |
+| `accounting-planning.yaml` | Accounting and Planning (Dutch GAAP and RGS) | 60 | `nl` |
 | `governance.yaml` | Governance (the a-bos event model) | 33 | `en` |
 | `investment.yaml` | Investment | 3 | `en` |
 | `repository.yaml` | finance-tools repository vocabulary | 51 | `en` |
 
 All three schemes but `investment` carry `imported_from`; `investment` was split out of `governance` on 2026-12-06.
+
+Every term has a `used_in`, judged by the rule in
+[ADR-0001](../adr/0001-used-in-records-intended-use.md).
 
 ## Behaviour
 
@@ -124,6 +127,8 @@ All three schemes but `investment` carry `imported_from`; `investment` was split
 - A match whose `url` is not http or https is refused by the model: `tests/test_glossary.py::test_match_url_must_be_http`
 - `used_in` is optional, `[]` differs from left out, and its values are kept in one order: `tests/test_glossary.py::test_used_in_is_optional_and_kept_in_one_order`
 - An unknown or repeated `used_in` value is refused by the model: `tests/test_glossary.py::test_used_in_refuses_an_unknown_and_a_repeated_use`
+- Every packaged term has been judged, so a new term needs a judgement before it is merged, although the model does
+  not require one: `tests/test_glossary.py::test_every_packaged_term_is_judged_for_its_uses`
 - A bad language tag or a blank preferred label is reported: `tests/test_glossary.py::test_a_bad_language_tag_or_a_blank_preferred_label_is_reported`
 - `label` gives the label in the asked language and falls back to English; `concept` raises `KeyError` for an
   unknown id: `tests/test_glossary.py::test_lookup`

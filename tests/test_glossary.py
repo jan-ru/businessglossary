@@ -252,3 +252,7 @@ def test_used_in_in_the_exports():
     md = to_markdown(schemes, "s")
     assert "- **Used in:** code, reporting\n- **Status:** draft" in md
     assert md.count("Used in") == 1  # nothing for `[]` or a term not judged yet
+
+
+def test_every_packaged_term_is_judged_for_its_uses():
+    assert [c.id for s in bg.load() for c in s.concepts if c.used_in is None] == []
