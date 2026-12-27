@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { concept, label, propertyName, schemeTitle, secondaryLabels } from '#lib/glossary.js';
+	import { concept, label, propertyName, schemeTitle, secondaryLabels, useLabels } from '#lib/glossary.js';
 	import { isPrivate, privateSource } from '#lib/links.js';
 	import Status from '#lib/Status.svelte';
 	import type { PageProps } from './$types';
@@ -86,6 +86,11 @@
 		<dt class="prop">{propertyName(key)}</dt>
 		<dd>{values.join(', ')}</dd>
 	{/each}
+
+	{#if c.used_in}
+		<dt>Used in</dt>
+		<dd>{useLabels(c).join(', ') || 'Business meaning only'}</dd>
+	{/if}
 
 	{#if c.owner}
 		<dt>Owner</dt>

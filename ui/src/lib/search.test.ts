@@ -5,7 +5,7 @@ import { searcher } from './search.js';
 const made = (id: string, scheme: string, over: Partial<Concept> = {}): Concept => ({
 	id, scheme, iri: `https://example.org/${id}`, pref_label: { en: id }, definition: 'A made-up term.',
 	alt_labels: {}, broader: [], narrower: [], related: [], group: null, sources: [], matches: [],
-	properties: {}, status: 'draft', owner: null, ...over
+	properties: {}, used_in: null, status: 'draft', owner: null, ...over
 });
 
 const search = searcher([
@@ -39,5 +39,18 @@ describe('search', () => {
 	});
 	it('keeps to one scheme when one is chosen', () => {
 		expect(ids('ledger', 'governance')).toEqual(['policy']);
+	});
+	it('keeps to one use when one is chosen, together with a query and a scheme', () => {
+		const byUse = searcher([
+			made('ledger', 'accounting', { used_in: ['code', 'reporting'] }),
+			made('ledger-policy', 'governance', { used_in: ['code'] }),
+			made('ledger-law', 'accounting', { used_in: [] }),
+			made('ledger-draft', 'accounting')
+		]);
+		const found = (query: string, scheme: string, use: string) => byUse(query, scheme, use).map((c) => c.id);
+		expect(found('', '', '')).toHaveLength(4);
+		expect(found('', '', 'code')).toEqual(['ledger', 'ledger-policy']);
+		expect(found('ledger', 'accounting', 'code')).toEqual(['ledger']);
+		expect(found('policy', '', 'reporting')).toEqual([]);
 	});
 });

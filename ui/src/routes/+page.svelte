@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { afterNavigate, replaceState } from '$app/navigation';
-	import { concepts, schemes, schemeTitle } from '#lib/glossary.js';
+	import { concepts, schemes, schemeTitle, uses } from '#lib/glossary.js';
 	import { searcher } from '#lib/search.js';
 	import TermList from '#lib/TermList.svelte';
 
@@ -10,17 +10,19 @@
 	// build time, and `page.url` keeps the old address after `replaceState`, so Back would restore an old search.
 	let query = $state('');
 	let schemeFilter = $state('');
+	let useFilter = $state('');
 	afterNavigate(() => {
 		const params = new URL(location.href).searchParams;
 		query = params.get('q') ?? '';
 		schemeFilter = params.get('scheme') ?? '';
+		useFilter = params.get('used_in') ?? '';
 	});
 
-	const results = $derived(search(query, schemeFilter));
+	const results = $derived(search(query, schemeFilter, useFilter));
 
 	function sync() {
 		const url = new URL(location.href);
-		for (const [k, v] of [['q', query], ['scheme', schemeFilter]]) {
+		for (const [k, v] of [['q', query], ['scheme', schemeFilter], ['used_in', useFilter]]) {
 			if (v) url.searchParams.set(k, v);
 			else url.searchParams.delete(k);
 		}
@@ -46,6 +48,12 @@
 		<option value="">All schemes</option>
 		{#each schemes as s (s.id)}
 			<option value={s.id}>{schemeTitle(s)}</option>
+		{/each}
+	</select>
+	<select aria-label="Used in" bind:value={useFilter} onchange={sync}>
+		<option value="">Any use</option>
+		{#each Object.entries(uses) as [use, name] (use)}
+			<option value={use}>{name}</option>
 		{/each}
 	</select>
 </div>

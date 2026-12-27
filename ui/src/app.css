@@ -20,13 +20,15 @@ h1 { margin: 0.25rem 0; }
 h2 { font-size: 1.05rem; margin-top: 2rem; }
 .muted { color: var(--muted); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.search { display: flex; gap: 0.5rem; }
-.search input { flex: 1; }
+.search { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.search input { flex: 1; min-width: 12rem; }
 input, select { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--field-line); border-radius: 6px; background: transparent; color: inherit; }
 .terms { list-style: none; padding: 0; margin: 0; }
 .terms li { padding: 0.4rem 0; border-bottom: 1px solid var(--line); }
 .tag, .status { font-size: 0.75rem; padding: 0.05rem 0.4rem; border-radius: 4px; background: var(--chip); color: var(--muted); }
 .terms .tag { float: right; }
+.use { font-size: 0.75rem; padding: 0 0.35rem; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); }
+.use + .use { margin-left: 0.25rem; }
 .status.approved { background: var(--positive-bg); color: var(--positive); }
 .status.deprecated { background: var(--negative-bg); color: var(--negative); }
 .secondary { margin: 0; }

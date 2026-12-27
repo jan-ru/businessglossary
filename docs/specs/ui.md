@@ -30,9 +30,9 @@ pull requests on the YAML.
 
 | Route | What it shows |
 |---|---|
-| `/` | Every term, with a search box and a scheme filter. `?q=` and `?scheme=` hold the search, so it can be linked |
-| `/scheme/<id>` | One scheme: its description and its terms, under their group headings |
-| `/term/<id>` | One term: labels, definition, links to other terms, matches, sources, properties, owner and IRI |
+| `/` | Every term, with badges for its uses, a search box, a scheme filter and a use filter. `?q=`, `?scheme=` and `?used_in=` hold the search, so it can be linked |
+| `/scheme/<id>` | One scheme: its description and its terms, with badges for their uses, under their group headings |
+| `/term/<id>` | One term: labels, definition, links to other terms, matches, sources, properties, a "Used in" row, owner and IRI. A term with no use reads "Business meaning only"; a term not judged yet has no row |
 
 A term's definition is Markdown, rendered when the site is built. A term quoted word for word from another
 vocabulary names its source and, if it has them, its version and license.
@@ -57,6 +57,9 @@ written `path::describe::it` from the repository root.
 - Terms whose labels match come before terms whose definition does: `ui/src/lib/search.test.ts::search::puts terms whose label matches before terms whose definition does`
 - A search needs every word of the query: `ui/src/lib/search.test.ts::search::needs every word of the query`
 - A search keeps to one scheme when one is chosen: `ui/src/lib/search.test.ts::search::keeps to one scheme when one is chosen`
+- A search keeps to one use when one is chosen, together with the query and the scheme: `ui/src/lib/search.test.ts::search::keeps to one use when one is chosen, together with a query and a scheme`
+- A term's page says where the term is meant to be used, or "Business meaning only": `ui/src/lib/site.test.ts::the built site::says on a term's page where the term is meant to be used`
+- The home page shows each term's uses and offers a filter on them: `ui/src/lib/site.test.ts::the built site::shows the uses of each term, and a filter on them, on the home page`
 - The committed `tokens.css` is what `scripts/tokens.ts` builds from the pinned design tokens, Morning Horizon in
   light mode and Evening Horizon in dark: `ui/src/lib/tokens.test.ts::the colours::are the pinned design tokens, Morning Horizon in light and Evening Horizon in dark`
 - `app.css` holds no hex colour: `ui/src/lib/tokens.test.ts::the colours::are not written by hand in the stylesheet`
@@ -64,11 +67,11 @@ written `path::describe::it` from the repository root.
 ## Known gaps (as found on 2026-12-25)
 
 - **The pages have no browser test.** The tests read the built HTML, the search function and the stylesheets. The
-  search box, the scheme filter, the `?q=` and `?scheme=` links, that Back keeps the search, and the look of the
-  pages are not tested.
-- **Some of what the pages show has no test:** the group headings on a scheme's page, the rendering of a definition's
-  Markdown, the credit of a quoted definition, and a term page's fields other than its links to other terms and its
-  property names.
+  search box, the scheme filter, the use filter, the `?q=`, `?scheme=` and `?used_in=` links, that Back keeps the
+  search, and the look of the pages are not tested.
+- **Some of what the pages show has no test:** the group headings and the use badges on a scheme's page, the rendering
+  of a definition's Markdown, the credit of a quoted definition, and a term page's fields other than its links to other
+  terms, its property names and its "Used in" row.
 
 ## Out of scope
 
