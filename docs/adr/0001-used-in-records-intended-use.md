@@ -5,16 +5,17 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0001: A term records where it is meant to be used, not where it is used
 
+- **Proposed:** 2026-12-27, for [#95](https://github.com/jan-ru/businessglossary/issues/95).
 - **Related:** finance-tools ADR-141 (artifacts link to a concept by its id; its section 7 leaves this field to
   businessglossary), [the glossary's spec](../specs/glossary.md)
 
-## Context and Problem Statement
+## Context
 
 A term is more than its definition. It is meant to be used in up to three other places: as an element of an
 architecture model, as a name in code, and as an entity or field of a report. The glossary did not say so, and a
 reader could not see which terms are meant for which use.
 
-## Decision Outcome
+## Decision
 
 ### 1. An optional field with three values
 
@@ -30,7 +31,7 @@ A concept has `used_in`, a list of `architecture`, `code` and `reporting`, expor
 
 ### 2. Intended use, not actual use
 
-Where a term is used today is recorded on the artifacts that use it, in their own repository. The glossary holds no
+Where a term is used today is recorded on the artifacts that use it, in their own repository. `used_in` holds no
 code paths, class names or report names.
 
 ### 3. The rule for judging a term
@@ -59,5 +60,6 @@ Judge the concept itself, not where its definition happens to mention it. Ask ea
 - **Good.** Intended use can later be compared with actual use, in the repository that holds the links.
 - **Cost.** Every new term needs a judgement: a test fails without one.
 - **Cost.** A value cannot be renamed or removed once it is in a release, because the release PDF loads the glossary
-  of every earlier tag under today's model. Adding a value is safe here, but a reader of the export must accept it.
+  of every earlier tag under today's model. Adding a value does not break an old tag, but the
+  site's labels and every reader of the export must accept it.
 - **Care.** The values are a judgement. Nothing checks that a term is in fact used where it is meant to be.

@@ -4,7 +4,8 @@
 - **Status:** implemented. finance-tools renders its glossary pages with the Markdown export (finance-tools ADR-128);
   the JSON export's docstring names finance-tools and my-svelte-app as its readers. Describes the code at `e87b6e6`,
   and the command line's loading as changed for issue #56
-- **Decision records:** none in this repository; the README's "Use" section documents the commands
+- **Decision records:** [ADR-0001](../adr/0001-used-in-records-intended-use.md) for `used_in`; the README's "Use"
+  section documents the commands
 - **Code:** [`export.py`](../../businessglossary/export.py), [`markdown.py`](../../businessglossary/markdown.py),
   [`__main__.py`](../../businessglossary/__main__.py)
 - **Related:** [glossary](glossary.md) (the model and `validate`), [release PDF](release-pdf.md) (the `pdf` command

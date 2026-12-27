@@ -28,7 +28,6 @@ input, select { font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--
 .tag, .status { font-size: 0.75rem; padding: 0.05rem 0.4rem; border-radius: 4px; background: var(--chip); color: var(--muted); }
 .terms .tag { float: right; }
 .use { font-size: 0.75rem; padding: 0 0.35rem; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); }
-.use + .use { margin-left: 0.25rem; }
 .status.approved { background: var(--positive-bg); color: var(--positive); }
 .status.deprecated { background: var(--negative-bg); color: var(--negative); }
 .secondary { margin: 0; }

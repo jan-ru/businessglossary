@@ -72,6 +72,7 @@ written `path::describe::it` from the repository root.
 - **Some of what the pages show has no test:** the group headings and the use badges on a scheme's page, the rendering
   of a definition's Markdown, the credit of a quoted definition, and a term page's fields other than its links to other
   terms, its property names and its "Used in" row.
+- **A term not judged yet having no "Used in" row is not tested,** because every packaged term is judged.
 
 ## Out of scope
 

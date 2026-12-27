@@ -59,11 +59,17 @@ describe('the built site', () => {
 
 	it('shows the uses of each term, and a filter on them, on the home page', () => {
 		const html = readFileSync(file('index'), 'utf8');
+		expect(concepts.some((c) => useLabels(c).length > 0)).toBe(true);
 		const wrong = concepts.filter((c) => {
 			const start = html.search(new RegExp(`href="[^"]*/term/${c.id}"`));
 			const item = html.slice(start, html.indexOf('</li>', start));
 			const shown = [...item.matchAll(/<span class="use">([^<]*)<\/span>/g)].map((m) => m[1]);
-			return start < 0 || shown.join() !== useLabels(c).join();
+			// Tags removed, not replaced, so only the spaces in the page's own text keep the words apart.
+			const text = item.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+			const labelled = useLabels(c).length
+				? text.includes(`Used in: ${useLabels(c).join(' ')}`)
+				: !text.includes('Used in:');
+			return start < 0 || shown.join() !== useLabels(c).join() || !labelled;
 		});
 		expect(wrong.map((c) => c.id)).toEqual([]);
 		for (const [use, name] of Object.entries(uses)) expect(html).toContain(`<option value="${use}">${name}</option>`);

@@ -14,9 +14,12 @@
 				<span class="muted" lang={lang}>· {v}</span>
 			{/each}
 			<Status status={c.status} />
-			{#each useLabels(c) as use (use)}
-				<span class="use">{use}</span>
-			{/each}
+			{#if useLabels(c).length}
+				<span class="visually-hidden">Used in:</span>
+				{#each useLabels(c) as use (use)}
+					{' '}<span class="use">{use}</span>
+				{/each}
+			{/if}
 			{#if showScheme}
 				<span class="tag">{schemeTitle(scheme(c.scheme)!)}</span>
 			{/if}
