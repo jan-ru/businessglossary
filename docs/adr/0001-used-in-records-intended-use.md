@@ -5,8 +5,8 @@ decision-makers: Jan-Ru Muller (sole maintainer)
 ---
 # ADR-0001: A term records where it is meant to be used, not where it is used
 
-- **Proposed:** 2026-12-27, for [#95](https://github.com/jan-ru/businessglossary/issues/95). Accepted by the maintainer by merging the
-  pull request that builds it.
+- **Proposed:** 2026-12-27, for [#95](https://github.com/jan-ru/businessglossary/issues/95). Accepted by the
+  maintainer by merging the pull request that builds it.
 - **Related:** finance-tools ADR-141 (artifacts link to a concept by its id; its section 7 leaves this field to
   businessglossary), [the glossary's spec](../specs/glossary.md)
 
