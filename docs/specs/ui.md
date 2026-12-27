@@ -21,6 +21,12 @@ pull requests on the YAML.
   `pnpm dev`, `check` and `build` run it first. A link that fails during prerendering fails the build.
 - **Colours come from jan-ru/design-tokens**, pinned to a tag: Morning Horizon in light mode, Evening Horizon in dark.
   `pnpm tokens` writes `ui/src/lib/tokens.css`, which is committed. `ui/NOTICE` credits the source.
+- **The layout follows the docs sites'** that jan-ru/infra also publishes, made with Great Docs: a bar of the same
+  height, headings of the same size and weight, underlined links in the text, and a light/dark button. Their "Copy
+  page" and keyboard buttons and their right-hand column are left out.
+- **Light or dark follows the system until the reader chooses.** The button in the bar keeps the choice in the
+  browser's `localStorage` under `theme`, for this site only. A script in `ui/src/app.html` applies it before the page
+  is drawn. Without JavaScript the button is hidden and the site follows the system.
 - **The site is for everyone.** Many sources are in jan-ru/finance-tools, a private repository. The site names them as
   text, marked "private", and does not link to them, so no reader is sent to a 404.
 - **Published by jan-ru/infra.** Its Deploy sites workflow, started by hand, builds a release of this repository and
@@ -37,6 +43,9 @@ pull requests on the YAML.
 A term's definition is Markdown, rendered when the site is built. A term quoted word for word from another
 vocabulary names its source and, if it has them, its version and license.
 
+The bar on every page links to the start page and to each scheme, and holds the light/dark button. It stays in view
+while scrolling, except on a screen narrower than 60 rem, where it takes several lines.
+
 ## Behaviour
 
 `pnpm check` in `ui/` builds the site and then runs the tests. Each statement ends in the tests that prove it,
@@ -50,6 +59,10 @@ written `path::describe::it` from the repository root.
 - A private source is named by its repository and path: `ui/src/lib/links.test.ts::private links::are named by repository and path`
 - A private link in a definition is shown as its text, and other links stay: `ui/src/lib/links.test.ts::private links::become their text in a definition, and other links stay`
 - No page links to the private repository: `ui/src/lib/links.test.ts::private links::are on no page of the built site`
+- The home page shows its title and what the glossary is: `ui/src/lib/site.test.ts::the built site::shows its title and what it is on the home page`
+- The bar marks a scheme on that scheme's page, and nowhere else: `ui/src/lib/site.test.ts::the built site::marks a scheme in the bar on that scheme's page, and nowhere else`
+- The light/dark button has a name for a screen reader, and is hidden until its script has started: `ui/src/lib/site.test.ts::the built site::has a named button for dark mode, hidden until the script that works it has started`
+- A remembered choice is applied before the page is drawn, and any other stored value is ignored: `ui/src/lib/site.test.ts::the built site::applies a remembered light or dark choice before the page is drawn`
 - The build has a `404.html`: `ui/src/lib/site.test.ts::the built site::has a page for an address that does not exist`
 - An empty search gives every term, in glossary order: `ui/src/lib/search.test.ts::search::gives every term, in glossary order, for an empty query`
 - A search matches labels in every language, other labels and definitions, whatever the case: `ui/src/lib/search.test.ts::search::matches labels in every language, other labels and definitions, whatever the case`
@@ -68,7 +81,7 @@ written `path::describe::it` from the repository root.
 
 - **The pages have no browser test.** The tests read the built HTML, the search function and the stylesheets. The
   search box, the scheme filter, the use filter, the `?q=`, `?scheme=` and `?used_in=` links, that Back keeps the
-  search, and the look of the pages are not tested.
+  search, a click on the light/dark button, and the look of the pages are not tested.
 - **Some of what the pages show has no test:** the group headings and the use badges on a scheme's page, the rendering
   of a definition's Markdown, the credit of a quoted definition, and a term page's fields other than its links to other
   terms, its property names and its "Used in" row.

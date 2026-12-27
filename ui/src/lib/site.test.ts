@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { concepts, propertyName, schemes, useLabels, uses } from './glossary.js';
+import { concepts, propertyName, schemes, schemeTitle, useLabels, uses } from './glossary.js';
 
 /** The built page at a path; `pnpm check` builds before it tests. */
 const file = (path: string) => new URL(`../../build/${path}.html`, import.meta.url);
@@ -73,6 +73,56 @@ describe('the built site', () => {
 		});
 		expect(wrong.map((c) => c.id)).toEqual([]);
 		for (const [use, name] of Object.entries(uses)) expect(html).toContain(`<option value="${use}">${name}</option>`);
+	});
+
+	it('shows its title and what it is on the home page', () => {
+		const html = readFileSync(file('index'), 'utf8');
+		const main = html.slice(html.indexOf('<main>'), html.indexOf('</main>'));
+		expect(main).toMatch(/<h1>Business glossary<\/h1>\s*(<!--.*?-->)*\s*<p>[^<]+<\/p>/);
+	});
+
+	it("marks a scheme in the bar on that scheme's page, and nowhere else", () => {
+		const marked = (path: string) => {
+			const html = readFileSync(file(path), 'utf8');
+			const bar = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+			return [...bar.matchAll(/<a\b[^>]*aria-current="page"[^>]*>([^<]*)<\/a>/g)].map((m) => m[1]);
+		};
+		for (const s of schemes) expect(marked(`scheme/${s.id}`)).toEqual([schemeTitle(s)]);
+		expect(marked('index')).toEqual([]);
+		expect(marked(`term/${concepts[0]!.id}`)).toEqual([]);
+	});
+
+	it('has a named button for dark mode, hidden until the script that works it has started', () => {
+		for (const path of ['index', `scheme/${schemes[0]!.id}`, `term/${concepts[0]!.id}`]) {
+			const button = /<button\b[^>]*>/.exec(readFileSync(file(path), 'utf8'))?.[0];
+			expect(button, path).toContain('aria-label="Dark mode"');
+			expect(button, path).toMatch(/\shidden(=""|\s|>)/);
+		}
+	});
+
+	it('applies a remembered light or dark choice before the page is drawn', () => {
+		for (const path of ['index', `term/${concepts[0]!.id}`, '404']) {
+			const html = readFileSync(file(path), 'utf8');
+			const script = /<script>([^]*?)<\/script>/.exec(html.slice(0, html.indexOf('</head>')))?.[1] ?? '';
+			const run = (stored: string | null | Error) => {
+				const document = { documentElement: { dataset: {} as Record<string, string> } };
+				const localStorage = {
+					getItem: () => {
+						if (stored instanceof Error) throw stored;
+						return stored;
+					}
+				};
+				new Function('document', 'localStorage', script)(document, localStorage);
+				return document.documentElement.dataset.theme;
+			};
+			expect(['light', 'dark', 'other', null, new Error('refused')].map(run), path).toEqual([
+				'light',
+				'dark',
+				undefined,
+				undefined,
+				undefined
+			]);
+		}
 	});
 
 	it('has a page for an address that does not exist', () => {
