@@ -116,3 +116,14 @@ def test_the_metrics_job_reports_deptry_as_a_gate_only_for_a_tag_that_has_it():
         gates_start < check < measure.index('uv run --no-sync deptry .; deptry_gate=(--gate "deptry=$?")') < gates_end
     )
     assert '"${deptry_gate[@]}"' in measure
+
+
+def test_the_daily_report_is_control_tower_s_shared_workflow_which_may_only_read():
+    report = workflow("report.yml")
+    assert set(report["on"]) == {"schedule", "workflow_dispatch"}
+    assert report["permissions"] == {"actions": "read", "contents": "read", "id-token": "write", "issues": "read"}
+    assert list(report["jobs"]) == ["report"]
+    assert set(report["jobs"]["report"]) == {"uses"}  # no secret, no input and no right of its own
+    called, commit = report["jobs"]["report"]["uses"].split("@")
+    assert called == "jan-ru/control-tower/.github/workflows/repository-report.yml"
+    assert len(commit) == 40
