@@ -11,7 +11,7 @@
 - **Code:** [`pyproject.toml`](../../pyproject.toml), [`.python-version`](../../.python-version),
   [`uv.lock`](../../uv.lock), [`features.toml`](../../features.toml), [`.gitleaks.toml`](../../.gitleaks.toml),
   [`main.yml`](../../.github/workflows/main.yml), [`release-assets.yml`](../../.github/workflows/release-assets.yml),
-  [`dependabot.yml`](../../.github/dependabot.yml)
+  [`report.yml`](../../.github/workflows/report.yml), [`dependabot.yml`](../../.github/dependabot.yml)
 - **Related:** [glossary](glossary.md), [exports](exports.md), [release PDF](release-pdf.md),
   [release metrics](release-metrics.md), [finance-tools import](finance-tools-import.md), [the site](ui.md)
 
@@ -68,6 +68,12 @@ On a published release, or by hand with a `tag` input; each job uploads its file
   `sbom.cdx.json` (runtime dependencies with the `pdf` extra; nothing is installed), checked to be a CycloneDX
   document before upload.
 
+## Daily report (`report.yml`)
+
+Every day at 05:17 UTC, or by hand, jan-ru/control-tower's shared workflow makes this repository's report on itself: a page
+as the run's summary, and a file that goes to the app at `https://report.jrmuller.nl`, behind a login (control-tower
+ADR-0050 to ADR-0052). It may read this repository, and uses no secret.
+
 ## Dependabot
 
 Weekly, on Mondays, for GitHub Actions, for uv and for npm in `/ui`. Major bumps of `@types/node` are ignored: it
@@ -84,6 +90,7 @@ follows the Node line.
 - CI fails when a tracked file belongs to no feature or a spec cites a test that does not exist: `tests/test_workflows.py::test_ci_checks_that_every_file_belongs_to_a_feature_and_every_citation_exists`
 - Every pull request's commits are scanned for secrets: `tests/test_workflows.py::test_every_pull_request_s_commits_are_scanned_for_secrets`
 - A published release gets its PDF, `metrics.json` and `sbom.cdx.json` attached: `tests/test_workflows.py::test_a_published_release_gets_its_pdf_metrics_and_sbom_attached`
+- The daily report comes from control-tower's shared workflow, pinned to a commit, daily and by hand, which may only read and ask for a signed token: `tests/test_workflows.py::test_the_daily_report_is_control_tower_s_shared_workflow_which_may_only_read`
 
 ## Known gaps (as found on 2026-12-09)
 
