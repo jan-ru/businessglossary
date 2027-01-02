@@ -22,8 +22,8 @@ concepts:
 - id: standalone-package
   pref_label:
     en: standalone package
-  definition: 'A Python project deliberately outside the workspace, with its own lockfile: `courses/698659_LSS`
-    and the vendored `ft-connector-mssql`. `apps/connectors/brightspace` was one until it joined the workspace.'
+  definition: 'A Python project deliberately outside the workspace: `courses/698659_LSS`, which has its own lockfile,
+    and the vendored `ft-connector-mssql`, which has none. `apps/connectors/brightspace` was one until it joined the workspace.'
   alt_labels:
     en: []
   group: Repo structure
